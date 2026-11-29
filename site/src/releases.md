@@ -2,6 +2,16 @@
 
 Full per-version detail is in the [CHANGELOG](https://github.com/MarkHazleton/DevSpark/blob/main/CHANGELOG.md). This page summarizes the current line. To adopt a release, run your agent's [quickstart](get-started/quickstart.md) in Update Mode; see [Upgrade](get-started/upgrade.md).
 
+## 9.7.0: 2026-11-29
+
+**A product Vision for the roadmap; reviews that do not wait on CI.** No migration is needed.
+
+- **Vision before the path.** `/devspark-roadmap` keeps `vision.md`, the destination, beside `roadmap.md`, the path to it. It holds a Vision conversation and writes the Vision only after you confirm it, grounds current reality in repository evidence, and names the gap each Prospective Spec closes. Existing roadmaps keep working. See the [roadmap guide](guides/roadmap-guide.md) and this product's own [Vision](why/vision.md) and [Roadmap](why/roadmap.md).
+- **External gates do not block review.** Hosted CI, coverage gates, branch policies and approval votes are listed as outstanding non-blocking conditions. REQUEST CHANGES still needs a blocking finding or an unmet required condition.
+- **Documentation-only changes keep test evidence.** A re-review whose only change is documentation that no test, build or required proof reads refreshes the report without rerunning tests.
+- **Nested test folders.** The planning-reference checker excludes generic ids in nested `tests/` directories by default.
+- **Upgrade.** Run the quickstart in Update Mode. See [Upgrading to 9.7.0](get-started/upgrade.md#upgrading-to-970).
+
 ## 9.6.0: 2026-11-14
 
 **Shared roadmaps without bridges; archives that live elsewhere.** No migration is needed.

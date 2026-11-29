@@ -15,6 +15,18 @@ Use the agent-specific [quickstart](quickstart.md) as the canonical manifest-dri
 
 The manifest is the complete list of framework files. After an Update or Repair, `.devspark/defaults/`, `.devspark/templates/` and `.devspark/scripts/` hold exactly the files the manifest lists, so an upgraded install matches a fresh one. Files that a release dropped or renamed are removed. Customizations are never affected, because they live in `.devspark.work/`.
 
+## Upgrading to 9.7.0
+
+Run your agent's [quickstart](quickstart.md) in Update Mode. No migration, new command, schema or
+dependency is required.
+
+- **Roadmap Vision.** Existing roadmaps without `vision.md` keep working unchanged. Ask
+  `/devspark-roadmap` to define the Vision when you want one; it writes `vision.md` only after you
+  confirm it. A shared roadmap that uses another filename names it with `vision` in
+  `.devspark-roadmap.json`; see the [roadmap guide](../guides/roadmap-guide.md).
+- **PR review.** A review can now list outstanding non-blocking conditions, such as a pending
+  pipeline. The host's branch policies and pipelines still decide whether the PR can merge.
+
 ## Upgrading to 9.6.0
 
 Run your agent's [quickstart](quickstart.md) in Update Mode. No migration, new command, schema or

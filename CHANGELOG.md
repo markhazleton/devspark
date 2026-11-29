@@ -9,7 +9,9 @@ All notable changes to DevSpark are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [9.7.0] - 2026-11-29
+
+**A product Vision for the roadmap, PR reviews that no longer block on external gates, and test evidence that survives documentation-only changes.** `/devspark-roadmap` discovers and confirms a product Vision before it plans the path to it, `/devspark-pr-review` shows pending CI and other external gates without forcing REQUEST CHANGES, and a re-review after a documentation-only change refreshes the report without rerunning tests.
 
 ### Added
 
@@ -24,6 +26,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - The planning-reference checker excludes generic IDs in nested `tests/` directories by default, just as it does for a root `tests/` directory. `--include-tests` / `-IncludeTests` and branch-name checks still scan them.
+
+### Upgrade Notes
+
+- Run your agent's quickstart in Update Mode. No migration, new command, schema or dependency is required.
+- Existing roadmaps without a `vision.md`, and older `Direction`/`Themes` overviews, keep working unchanged. Ask `/devspark-roadmap` to define the Vision when you want one; it writes `vision.md` only after you confirm it. A shared roadmap that uses another filename names it with `vision` in `.devspark-roadmap.json`.
+- A PR review can now list outstanding non-blocking conditions, such as a pending pipeline. The host's branch policies and pipelines still decide whether the PR can merge.
 
 ## [9.6.0] - 2026-11-14
 
