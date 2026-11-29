@@ -811,6 +811,35 @@ def test_unmet_required_condition_prevents_positive_final_recommendation(tmp_pat
     assert output["recommendation"] == "request-changes"
 
 
+def test_non_required_pending_condition_stays_visible_without_blocking(tmp_path: Path):
+    repo, review = _state_repo(tmp_path)
+    correction, evaluated = _pending_review(repo, review, tmp_path)
+    result = _apply_event(repo, review, tmp_path, {
+        "operation": "verify", "finding_id": "H-01",
+        "verification": {
+            "reviewer_context": "synthetic-reviewer", "reviewer_role": "reviewer",
+            "conclusion": "confirmed", "proof": "Focused proof passed.",
+            "rationale": "The original expectation is satisfied.",
+            "correction_commit": correction, "evaluated_commit": evaluated,
+        },
+        "conditions": [{
+            "condition_id": "hosted-ci",
+            "result": "pending",
+            "required": False,
+            "evidence": ["Synthetic hosted pipeline runs only after merge."],
+            "reason": "External gate the review cannot complete.",
+        }],
+    })
+
+    assert result.returncode == 0, result.stderr
+    output = json.loads(result.stdout)
+    assert output["gate_status"] == "pass"
+    assert output["recommendation"] == "approve"
+    report = review.read_text(encoding="utf-8")
+    assert "- Outstanding non-blocking conditions: hosted-ci (pending)" in report
+    assert "not verified by this review: hosted-ci (pending)." in report
+
+
 @pytest.mark.parametrize("kind", ["accepted", "deferred", "withdrawn"])
 def test_apply_preserves_governed_disposition_authority(tmp_path: Path, kind: str):
     repo, review = _state_repo(tmp_path)

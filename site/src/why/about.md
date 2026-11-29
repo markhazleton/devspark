@@ -139,6 +139,7 @@ technical controls. Enterprise-wide enforcement is not a capability DevSpark ope
 
 ## Related pages
 
+- [Product Vision](vision.md) and [Roadmap](roadmap.md)
 - [Vision and Manifesto](philosophy.md) and [FAQ](faq.md)
 - [How to Evaluate](evidence.md)
 - [How It Works](../get-started/how-it-works.md)

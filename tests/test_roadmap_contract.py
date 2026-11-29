@@ -110,6 +110,7 @@ def test_absent_roadmap_is_inert_and_writes_nothing(repo: Path) -> None:
         assert payload["PRESENT"] is False and payload["OK"] is True
         assert payload["ITEMS"] == [] and payload["FINDINGS"] == [] and payload["UNBLOCKED"] == []
         assert payload["ROOT_SOURCE"] == "default" and payload["EXTERNAL"] is False
+        assert payload["VISION_FILE"] == "vision.md" and payload["VISION_PRESENT"] is False
     _, repair = check(repo, "repair", "--apply")
 
     assert repair["REPAIRS"] == [] and repair["APPLIED"] is False
@@ -272,6 +273,8 @@ def test_preserved_paths_are_not_moved_when_status_changes(repo: Path) -> None:
     "layout",
     [
         {"overview": "../roadmap.md"},
+        {"vision": "../vision.md"},
+        {"vision": "ROADMAP.md"},
         {"legacy_ids": "yes"},
         {"preserve_paths": "yes"},
         {"supporting_files": {"specs/../outside.md": "ps-007"}},
@@ -296,6 +299,41 @@ def test_layout_config_that_is_a_directory_is_an_error(repo: Path) -> None:
     code, payload = check(repo, "check")
 
     assert code == 2 and "regular file" in payload["ERROR"]
+
+
+# Vision --------------------------------------------------------------------------------------------
+
+
+def test_a_confirmed_vision_alone_establishes_the_planning_root(repo: Path) -> None:
+    root = repo / ROADMAP
+    write(root / "vision.md", "# Vision: Tasks\n\n## Product Purpose\n\nHelp a team finish work.\n")
+    before = tree(repo)
+
+    code, payload = check(repo, "check")
+
+    assert code == 0 and payload["OK"] is True and payload["FINDINGS"] == []
+    assert payload["PRESENT"] is True and payload["VISION_PRESENT"] is True
+    assert payload["ITEMS"] == [] and payload["NEXT_ID"] == "ps-001"
+    assert tree(repo) == before
+
+
+def test_a_configured_vision_file_is_reported_and_its_links_are_kept_current(repo: Path) -> None:
+    root = repo / ROADMAP
+    write(root / ".devspark-roadmap.json", json.dumps({"overview": "00-roadmap.md", "vision": "00-vision.md"}))
+    write(root / "00-roadmap.md", "# Roadmap\n\n[Vision](00-vision.md)\n")
+    write(root / "00-vision.md", "# Vision\n\nFirst slice: [Export](specs/ps-001-export.md); [gone](notes.md)\n")
+    prospective(root, "ps-001", "export", "complete", delivery=["main"])
+
+    _, payload = check(repo, "check")
+
+    assert payload["VISION_FILE"] == "00-vision.md" and payload["VISION_PRESENT"] is True
+    assert {(f["code"], f["path"]) for f in payload["FINDINGS"] if f["severity"] == "error"} == {
+        ("broken-link", "00-vision.md"),
+        ("misplaced-item", "specs/ps-001-export.md"),
+    }
+    _, repaired = check(repo, "repair", "--apply")
+    assert {"action": "relink", "file": "00-vision.md"} in repaired["REPAIRS"]
+    assert "(specs/complete/ps-001-export.md)" in (root / "00-vision.md").read_text(encoding="utf-8")
 
 
 @pytest.mark.parametrize("root", [".", ".."])
@@ -1126,3 +1164,72 @@ def test_configuration_schema_declares_the_optional_roadmap_root() -> None:
 
     assert schema["properties"]["roadmap"]["properties"]["root"]["type"] == "string"
     assert "roadmap" not in schema.get("required", [])
+
+
+def roadmap_section(heading: str) -> str:
+    return command("roadmap").split(f"## {heading}", 1)[1].split(" ## ", 1)[0]
+
+
+def test_vision_is_discovered_collaboratively_and_written_only_after_confirmation() -> None:
+    vision = roadmap_section("Vision, Reality, Delta, Journey").split("### 2.", 1)[0]
+
+    for dimension in ("**Purpose**", "**Attributes**", "**Capabilities**", "**Boundaries**", "**Success**"):
+        assert dimension in vision
+    assert "Contribute, do not transcribe." in vision
+    assert "divergent thinking" in vision and "inversion" in vision and "never pad to a count" in vision
+    assert "not the limits of the Vision" in vision
+    assert "Write `VISION_FILE` only after the developer explicitly confirms it; silence is not approval." in vision
+    assert "Do not plan the journey until the destination is sufficiently understood." in vision
+
+
+def test_reality_delta_and_alternatives_are_grounded_and_proportional() -> None:
+    flow = roadmap_section("Vision, Reality, Delta, Journey")
+
+    assert "cite the evidence for every consequential finding" in flow
+    assert "Current code outranks outdated documentation." in flow
+    assert "For a greenfield product, state that no implementation exists and never invent current-state findings." in flow
+    for label in ("**Keep**", "**Improve**", "**Add**", "**Remove**", "**Investigate**"):
+        assert label in flow
+    assert "The Delta says what must change, not how" in flow
+    assert "up to five meaningfully different approaches" in flow and "Apply inversion" in flow
+    assert "never a separate alternatives document" in flow
+    assert "**evolving**" in flow and "**modernizing selectively**" in flow and "**replacing**" in flow
+    assert "A negative answer prompts investigation, not automatic replacement." in flow
+    assert "smallest inexpensive experiment" in flow and "Strategy" in flow
+
+
+def test_the_journey_is_learning_oriented_and_progressively_elaborated() -> None:
+    journey = roadmap_section("Vision, Reality, Delta, Journey").split("### 6.", 1)[1]
+
+    assert "the Delta gap it closes" in journey and "what it must teach before later commitments rely on it" in journey
+    assert "vertical slices" in journey
+    assert "no PS for distant work that is likely to change" in journey
+
+
+def test_routine_requests_reuse_the_vision_and_change_it_only_deliberately() -> None:
+    flow = roadmap_section("Vision, Reality, Delta, Journey")
+    requests = roadmap_section("Requests")
+
+    assert "Routine requests" in flow and "skip discovery" in flow
+    assert "When `VISION_PRESENT` is `true`, reuse `VISION_FILE`; never rediscover it" in flow
+    assert "never because implementation became difficult, and only with the developer's confirmation" in flow
+    assert "Leave the Vision unchanged unless the destination itself changed." in requests
+    assert "never rewrite the Vision, direction, decisions, or priorities from an automated finding" in requests
+    assert "Write it only after the developer confirms." in requests
+
+
+def test_vision_support_keeps_existing_roadmaps_and_delivery_working() -> None:
+    text = command("roadmap")
+    template = (ROOT / "templates" / "roadmap-template.md").read_text(encoding="utf-8")
+
+    assert "A roadmap without a Vision remains valid" in text
+    assert "An overview written before Vision support" in text and "never just to conform" in text
+    assert "tell them to run `/devspark-specify <id>`" in text
+    assert "Only the Delivered section is read by tooling." in " ".join(template.split())
+    vision = template.split("## `vision.md`", 1)[1].split("## `roadmap.md`", 1)[0]
+    roadmap = template.split("## `roadmap.md`", 1)[1].split("## Prospective Spec", 1)[0]
+    for heading in ("Product Purpose", "Defining Attributes", "Essential Capabilities", "Explicit Exclusions", "Success Criteria"):
+        assert f"## {heading}" in vision
+    for heading in ("Vision", "Current Reality", "Vision Delta", "Strategy", "Journey", "Open Decisions", "Decisions", "Delivered"):
+        assert f"\n## {heading}\n" in roadmap
+    assert "[Vision](vision.md)" in roadmap

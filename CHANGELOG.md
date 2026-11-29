@@ -11,6 +11,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **`/devspark-roadmap` discovers a product Vision before planning the path.** The roadmap now keeps two artifacts with separate jobs: `vision.md` (product purpose, users and outcomes, defining attributes, essential capabilities, exclusions, success criteria, nonnegotiable constraints) and `roadmap.md` (vision link, evidence-backed current reality, a Keep/Improve/Add/Remove/Investigate Vision Delta, strategy with the alternatives considered, experiments, a progressively elaborated journey, open decisions). Establishing a roadmap runs a collaborative Vision conversation in which the agent contributes ideas, uses divergent thinking and inversion, and writes the Vision only after explicit confirmation. It then grounds current reality in repository evidence (or states that a greenfield product has none), explores alternative paths, and weighs evolving, selectively modernizing, or replacing a subsystem, proposing a small experiment when the answer is uncertain. Prospective Specs name the Delta gap they close and what they must teach. Routine requests reuse the existing Vision and skip discovery, and the Vision changes only when the destination changes. The checker reports `VISION_FILE` and `VISION_PRESENT`, treats a Vision alone as a present roadmap, checks and repairs its links, and accepts a `vision` filename in `.devspark-roadmap.json`. Existing roadmaps without a Vision, and older `Direction`/`Themes` overviews, keep working unchanged.
+
+### Changed
+
+- **`/devspark-pr-review` no longer blocks on gates it cannot complete.** A review condition is `required` only when the review itself can satisfy it. Hosted CI, coverage gates, branch policies and approval votes are recorded as `required: false` with their actual result. The state engine lists them under "Outstanding non-blocking conditions" in the Current Review State and Approval Decision, so a pending pipeline is visible without forcing REQUEST CHANGES. Reports without such conditions render exactly as before. REQUEST CHANGES still traces to a blocking finding or an unmet required condition.
+- **Documentation-only changes keep test evidence valid.** `verification-contract.md` §4.1 treats documentation that no test, build or required proof reads like planning bookkeeping, and a re-review whose only intervening change is such documentation refreshes the report without rerunning tests.
+- **Review files stay about the PR.** Problems with the review tooling itself go in the chat summary, not in the review file's Observations.
+
 ### Fixed
 
 - The planning-reference checker excludes generic IDs in nested `tests/` directories by default, just as it does for a root `tests/` directory. `--include-tests` / `-IncludeTests` and branch-name checks still scan them.

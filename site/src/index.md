@@ -1,5 +1,10 @@
 # DevSpark
 
+> **In one sentence:** DevSpark is a playbook that makes AI coding assistants work like careful
+> professional programmers: plan first, follow the team's rules, prove it works, and keep the notes
+> current. **Why:** AI can write code faster than people can check it, and fast isn't the same as
+> right. See the [Product Vision](why/vision.md) and the [Roadmap](why/roadmap.md).
+
 DevSpark is Make Bold Solutions' adaptive software-delivery toolkit for AI-assisted engineering. It gives an
 AI coding assistant enough structure to understand intent, implement with current knowledge and
 tests, verify the result, and deliver it without turning planning paperwork into permanent truth.

@@ -137,29 +137,31 @@ def canonical_id(value: str, legacy: bool) -> str:
     return f"ps-{int(match.group(1)):03d}" if match else value
 
 
-def roadmap_layout(root: Path) -> tuple[Path, bool, bool, dict[Path, str]]:
+def markdown_filename(value: object) -> bool:
+    return isinstance(value, str) and value.endswith(".md") and Path(value).name == value and "\\" not in value
+
+
+def roadmap_layout(root: Path) -> tuple[Path, Path, bool, bool, dict[Path, str]]:
     config = root / ".devspark-roadmap.json"
     if config.is_symlink():
         raise UsageError("roadmap layout configuration must not be a symbolic link")
     if not config.exists():
-        return root / "roadmap.md", False, False, {}
+        return root / "roadmap.md", root / "vision.md", False, False, {}
     if not config.is_file():
         raise UsageError("roadmap layout configuration must be a regular file")
     try:
         layout = json.loads(read_text(config))
     except (OSError, ValueError) as error:
         raise UsageError(f"invalid roadmap layout configuration: {error}") from error
-    allowed = {"overview", "legacy_ids", "preserve_paths", "supporting_files"}
+    allowed = {"overview", "vision", "legacy_ids", "preserve_paths", "supporting_files"}
     if not isinstance(layout, dict) or set(layout) - allowed:
         raise UsageError("roadmap layout has unsupported fields or is not an object")
     overview = layout.get("overview", "roadmap.md")
-    if (
-        not isinstance(overview, str)
-        or not overview.endswith(".md")
-        or Path(overview).name != overview
-        or "\\" in overview
-    ):
+    if not markdown_filename(overview):
         raise UsageError("roadmap overview must be a Markdown filename directly inside the roadmap root")
+    vision = layout.get("vision", "vision.md")
+    if not markdown_filename(vision) or vision.lower() == overview.lower():
+        raise UsageError("roadmap vision must be a Markdown filename directly inside the roadmap root, distinct from the overview")
     legacy = layout.get("legacy_ids", False)
     if not isinstance(legacy, bool):
         raise UsageError("roadmap layout legacy_ids must be a boolean")
@@ -194,7 +196,7 @@ def roadmap_layout(root: Path) -> tuple[Path, bool, bool, dict[Path, str]]:
         if not ID.fullmatch(identity):
             raise UsageError(f"supporting file {name!r} must name a valid Prospective Spec id")
         supporting[path] = identity
-    return root / overview, legacy, preserve_paths, supporting
+    return root / overview, root / vision, legacy, preserve_paths, supporting
 
 
 def planning_repository(repo: Path, root: Path) -> Path:
@@ -217,12 +219,12 @@ class Roadmap:
         self.source = source
         self.specs = root / "specs"
         self.complete = self.specs / "complete"
-        self.overview, self.legacy_ids, self.preserve_paths, self.supporting = roadmap_layout(root)
+        self.overview, self.vision, self.legacy_ids, self.preserve_paths, self.supporting = roadmap_layout(root)
         self.archive = planning_repository(repo, root) / ".archive"
         self.items: list[dict[str, object]] = []
         self.findings: list[dict[str, object]] = []
         self.archived: dict[str, str] = {}
-        self.present = self.overview.is_file() or self.specs.is_dir()
+        self.present = self.overview.is_file() or self.vision.is_file() or self.specs.is_dir()
         if self.present:
             self.load()
             self.check()
@@ -237,7 +239,7 @@ class Roadmap:
         return not path.is_symlink() and inside(path, self.root)
 
     def documents(self) -> list[Path]:
-        found = [self.overview] if self.overview.is_file() and self.safe(self.overview) else []
+        found = [path for path in (self.overview, self.vision) if path.is_file() and self.safe(path)]
         return found + [item["_path"] for item in self.items] + list(self.supporting)  # type: ignore[misc]
 
     def filename_id(self, filename: str) -> str:
@@ -252,8 +254,9 @@ class Roadmap:
         return sorted(paths, key=lambda p: p.as_posix())
 
     def load(self) -> None:
-        if self.overview.is_file() and not self.safe(self.overview):
-            self.finding("unsafe-path", "error", self.overview, "is a symbolic link or resolves outside the roadmap root; it is never read or written")
+        for document in (self.overview, self.vision):
+            if document.is_file() and not self.safe(document):
+                self.finding("unsafe-path", "error", document, "is a symbolic link or resolves outside the roadmap root; it is never read or written")
         for path in self.candidates():
             if not self.safe(path):
                 self.finding("unsafe-path", "error", path, "is a symbolic link or resolves outside the roadmap root; it is never read or written")
@@ -468,6 +471,8 @@ class Roadmap:
             "REPO_ROOT": self.repo.as_posix(),
             "ROADMAP_ROOT": self.root.as_posix(),
             "ROADMAP_FILE": display(self.overview, self.root),
+            "VISION_FILE": display(self.vision, self.root),
+            "VISION_PRESENT": self.vision.is_file() and self.safe(self.vision),
             "PRESERVE_PATHS": self.preserve_paths,
             "ROOT_SOURCE": self.source,
             "EXTERNAL": not inside(self.root, self.repo),
@@ -720,6 +725,7 @@ def print_report(payload: dict[str, object]) -> None:
     if not payload["PRESENT"]:
         print("  no roadmap at this location (optional; nothing to check)")
         return
+    print(f"  vision: {payload['VISION_FILE']} ({'present' if payload['VISION_PRESENT'] else 'not established'})")
     for item in payload["ITEMS"]:  # type: ignore[union-attr]
         print(f"  {item['id'] or '?'} [{item['status'] or '?'}] {item['title']}")
     for finding in payload["FINDINGS"]:  # type: ignore[union-attr]

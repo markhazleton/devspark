@@ -1,6 +1,6 @@
 ---
 name: devspark-roadmap
-description: "Optional roadmap planning. Establish product direction, record and right-size Prospective Specs, review delivery evidence for drift, and keep the roadmap structurally consistent, without touching code, tests, or Knowledge."
+description: "Optional roadmap planning. Discover the product Vision with the developer, ground current reality in repository evidence, explore paths across the gap, and keep right-sized Prospective Specs, delivery drift, and roadmap structure in view, without touching code, tests, or Knowledge."
 user-invocable: true
 disable-model-invocation: true
 ---

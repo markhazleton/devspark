@@ -44,7 +44,7 @@ Use one of these only when a specific uncertainty, coordination need, or risk ea
 | Skill | Use it to |
 |---|---|
 | `/devspark-plan` | Record a material design or contract decision |
-| `/devspark-roadmap` | Keep product direction as right-sized Prospective Specs and review delivery against it; never required, and never starts delivery: [Roadmap Guide](roadmap-guide.md) |
+| `/devspark-roadmap` | Keep a product Vision and the path to it as right-sized Prospective Specs, and review delivery against it; never required, and never starts delivery: [Roadmap Guide](roadmap-guide.md) |
 | `/devspark-tasks` | Coordinate dependencies, parallel ownership, or work that spans sessions |
 | `/devspark-critic` | Challenge one named concern about the real system |
 | `/devspark-analyze` | Check one named consistency or knowledge-reference concern |

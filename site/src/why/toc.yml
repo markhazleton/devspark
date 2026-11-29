@@ -1,4 +1,8 @@
 # Why DevSpark section — left-sidebar navigation
+- name: Product Vision
+  href: vision.md
+- name: Roadmap
+  href: roadmap.md
 - name: Vision and Manifesto
   href: philosophy.md
 - name: About, Architecture and Controls

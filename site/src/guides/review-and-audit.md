@@ -31,7 +31,7 @@ Typical sequence after `/devspark-implement`: `/devspark-verify`, `/devspark-cre
 
 The review is saved to `.devspark.work/pr-review/pr-{number}.md`. Re-reviewing after new commits replaces the report and its revision log; Git keeps earlier versions. PR review judges a change that already claims readiness, so it is not completion detection.
 
-**Evidence first, tests second.** Before running anything, the review looks for existing test evidence: a Test Evidence Record from `/devspark-verify`, CI results, or the author's record in the PR description. Reuse requires a clean-tree successful run, sufficient coverage, matching environment and execution authority, and no intervening change affecting that evidence. A merge alone does not invalidate it; uncertain impact requires a rerun. A qualifying broader run can satisfy narrower checks. Tests run only on a named trigger: no valid record, a high-risk change backed only by the author's evidence, a policy requiring independent execution, or behavior no recorded run exercises. Required skipped tests remain unverified, and failed-run evidence is preserved.
+**Evidence first, tests second.** Before running anything, the review looks for existing test evidence: a Test Evidence Record from `/devspark-verify`, CI results, or the author's record in the PR description. Reuse requires a clean-tree successful run, sufficient coverage, matching environment and execution authority, and no intervening change affecting that evidence. A merge alone does not invalidate it, and neither does a change limited to planning records or documentation that no test, build, or required proof reads; uncertain impact requires a rerun. A qualifying broader run can satisfy narrower checks. Tests run only on a named trigger: no valid record, a high-risk change backed only by the author's evidence, a policy requiring independent execution, or behavior no recorded run exercises. Required skipped tests remain unverified, and failed-run evidence is preserved.
 
 **Bounded follow-up.** An existing review continues as a terminal UPDATE. It inspects the recorded
 state and checks each pending correction's prerequisites (correction commit, author context, a
@@ -69,6 +69,14 @@ summary. Review findings must connect to scenarios reachable within them. Contra
 evidence is surfaced, not ignored; one operator can still trigger overlapping jobs. External
 sign-offs require a cited applicable policy or instruction and its actual authority. Review must
 not invent approvers or convert optional coordination advice into a completion requirement.
+
+**External gates stay visible but never block.** A review condition is required only when the review
+itself can satisfy it, such as a reviewer-owned test run that the constitution requires. Hosted CI,
+coverage gates, branch policies and approval votes are recorded as non-blocking with their actual
+result. The Current Review State and Approval Decision list them under "Outstanding non-blocking
+conditions", so a pending pipeline is visible without forcing REQUEST CHANGES. REQUEST CHANGES
+always traces to a validated blocking finding or an unmet required condition. Problems with the
+review tooling itself go in the chat summary, not in the review file.
 
 **Durable-delta gates.** Each produces a tracked finding ID and blocks when validated under its own rule:
 

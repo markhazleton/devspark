@@ -137,7 +137,7 @@ This is a breaking release. See [Upgrading from 8.x](site/src/get-started/upgrad
 | Command | Purpose |
 |---------|---------|
 | `/devspark-constitution` | Establish project principles and guidelines |
-| `/devspark-roadmap` | Optional: plan product direction as right-sized Prospective Specs; never required |
+| `/devspark-roadmap` | Optional: discover the product Vision, then plan the path from today's code to it as right-sized Prospective Specs; never required |
 | `/devspark-specify` | Define what you want to build (requirements & user stories) |
 | `/devspark-plan` | Create a technical implementation plan |
 | `/devspark-tasks` | Break the plan into actionable task lists |

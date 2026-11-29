@@ -1,8 +1,8 @@
 # Roadmap Guide
 
-`/devspark-roadmap` keeps an optional roadmap for your application: where it is going, and the right-sized increments that get it there. Each increment is a **Prospective Spec** (PS), a short planning document that describes one outcome you could ship on its own.
+`/devspark-roadmap` keeps an optional roadmap for your application. It covers where you want the product to end up (the **Vision**), what exists today, the gap between the two, and the best path across it, divided into right-sized increments. Each increment is a **Prospective Spec** (PS), a short planning document that describes one outcome you could ship on its own.
 
-> Roadmap the direction. Deliver through one flow. Measure outcomes. Adapt deliberately.
+> The Vision defines the destination. The Roadmap discovers the journey.
 
 The roadmap is not a project-management system, a second delivery lifecycle, or a gate. DevSpark works exactly the same without one: no change, fix, experiment, or release needs a roadmap. Use it when you want to think ahead before you start building, then deliver each piece through the normal `/devspark-specify` path.
 
@@ -21,7 +21,10 @@ Skip it when you already know the one change you want. Run `/devspark-specify` d
 ```mermaid
 flowchart TD
     subgraph Planning["Planning: /devspark-roadmap"]
-        E[Establish roadmap] --> A[Add a PS]
+        V[Vision: you confirm the destination] --> CR[Current reality from repository evidence]
+        CR --> DL[Vision Delta]
+        DL --> AP[Alternative paths and strategy]
+        AP --> A[Add a PS]
         A --> R{Right-sized?}
         R -->|split or merge| A
         R -->|you accept the boundary| RD[ready]
@@ -41,7 +44,7 @@ The roadmap command only writes roadmap files. Delivery starts only when you run
 
 Ask in plain language. Each step below is one prompt; the agent proposes, and writes only after you agree.
 
-1. **Create the roadmap.** The agent looks at the application first, so the baseline is factual, then proposes a direction and a few themes.
+1. **Create the Vision and the roadmap.** The agent talks through what the finished product should be: its purpose, attributes, capabilities, boundaries, and success. It contributes ideas as well as recording yours, and writes `vision.md` only after you confirm a summary. It then reads the application to establish what exists today, shows the gap, compares a few possible paths, and proposes the strategy and the first increments.
 
    ```text
    /devspark-roadmap establish a roadmap for this application
@@ -85,13 +88,35 @@ Ask in plain language. Each step below is one prompt; the agent proposes, and wr
 
 8. **Release.** `/devspark-release` offers to archive resolved items with the release. Saying no changes nothing else.
 
+## Vision and roadmap
+
+The roadmap keeps two documents with different jobs:
+
+| Document | Answers | Changes when |
+|---|---|---|
+| `vision.md` | What are we building, why does it matter, and what does success look like? | The destination changes, and only after you confirm it |
+| `roadmap.md` and its Prospective Specs | Given what exists today, what is the best path to the Vision? | Delivery is verified, an experiment produces evidence, an assumption fails, or a better path appears |
+
+Delivery specifications created by `/devspark-specify` own what you are implementing now. Each layer links the one above instead of repeating it.
+
+When it establishes or rethinks the path, the agent works through these steps, only as far as your request needs:
+
+1. **Vision.** A conversation about the finished product. The agent asks focused questions, challenges contradictions, separates outcomes from implementation choices, and suggests capabilities you may have missed. It uses what the code already does to ask better questions, but the current code never limits what the product could become.
+2. **Current reality.** What the application demonstrably does today, each finding backed by evidence and marked verified, partial, documented but unverified, missing, or unknown. A greenfield product simply has nothing yet.
+3. **Vision Delta.** Each gap is classified as Keep, Improve, Add, Remove, or Investigate. The Delta says what must change, not how.
+4. **Alternative paths.** For consequential choices, a few genuinely different approaches, plus an inversion check on how the path could go wrong. For a foundation in question, it weighs evolving, selectively modernizing, or replacing each part: *if we were building this today, would we choose this architecture?* Uncertain answers lead to a small experiment, not a rewrite.
+5. **Journey.** Increments that each close a named gap and say what they must teach. Near-term work is concrete; distant work stays directional.
+
+Routine requests, such as adding a PS, checking what is ready, or marking an item complete, use the existing Vision and skip all of this. A roadmap without `vision.md` keeps working; the agent offers to create one only when you revise direction. The roadmap template (`.devspark/templates/roadmap-template.md`) holds the shape of both documents.
+
 ## Where the roadmap lives
 
 By default the roadmap lives in your repository, under `.devspark.work/roadmap/`:
 
 ```text
 .devspark.work/roadmap/
-  roadmap.md                      direction, baseline, themes, decisions, delivered records
+  vision.md                       product intent: purpose, attributes, capabilities, boundaries, success
+  roadmap.md                      vision link, current reality, delta, strategy, journey, decisions, delivered records
   specs/
     ps-002-share-a-list.md        live items: proposed, ready, active
     ps-003-export-pdf.md
@@ -123,7 +148,9 @@ One request can combine several of these.
 
 | Request | Example | What happens |
 |---|---|---|
-| Establish or revise | `establish a roadmap for this application` | Assesses the application, proposes direction and themes, writes the roadmap overview after you agree |
+| Establish | `establish a roadmap for this application` | Discovers and confirms the Vision with you, assesses the application, shows the gap and the paths across it, and writes the Vision and roadmap after you agree |
+| Define or revise the Vision | `help me define the vision for this product` | Holds the Vision conversation, writes `vision.md` only after you confirm, then proposes any roadmap changes that follow |
+| Rethink the path | `should we evolve or replace the sync engine?` | Compares the realistic options against the Vision, recommends one, suggests an experiment if the answer is uncertain, and records the decision you approve |
 | Add a PS | `add a Prospective Spec for exporting reports` | Creates `specs/<id>-<slug>.md` as `proposed` and links it from its theme |
 | Right-size a PS | `is ps-004 right-sized?` | Applies the right-sizing test; proposes a merge or split; marks `ready` only when you accept |
 | Dependencies and future health | `what does ps-004 depend on?` | Explains delivered prerequisites, debt it should leave cleaner, and options it must not close off |
@@ -284,6 +311,7 @@ An existing roadmap does not have to be reorganized to fit the default layout. A
 ```json
 {
   "overview": "00-roadmap.md",
+  "vision": "00-vision.md",
   "legacy_ids": true,
   "preserve_paths": true,
   "supporting_files": {
@@ -295,11 +323,12 @@ An existing roadmap does not have to be reorganized to fit the default layout. A
 | Setting | Effect |
 |---|---|
 | `overview` | The overview file to use instead of `roadmap.md`. It must be a Markdown file directly in the roadmap root. |
+| `vision` | The Vision file to use instead of `vision.md`. It must be a different Markdown file directly in the roadmap root. |
 | `legacy_ids` | Accepts existing two-digit, case-insensitive ids and file names: `PS-07` and `ps-007` are the same item. New items still get the next `ps-NNN` id. |
 | `preserve_paths` | Keeps every item at its published path, whatever its status. Repair does not move items, and release does not archive them. |
 | `supporting_files` | Links an existing supplementary document to its primary item, without counting it as an item or archiving it. Each file must already exist directly in `specs/` or `specs/complete/`. |
 
-Every primary item still needs the standard metadata, and no two primary files may share an id. An invalid layout file is reported, never silently ignored. With `--json`, the check reports the overview it chose as `ROADMAP_FILE`, path preservation as `PRESERVE_PATHS`, and supporting documents in `SUPPORTING`.
+Every primary item still needs the standard metadata, and no two primary files may share an id. An invalid layout file is reported, never silently ignored. With `--json`, the check reports the overview it chose as `ROADMAP_FILE`, the Vision file as `VISION_FILE` (and whether it exists as `VISION_PRESENT`), path preservation as `PRESERVE_PATHS`, and supporting documents in `SUPPORTING`.
 
 ### Team script override
 
@@ -371,6 +400,7 @@ The roadmap command plans; it never delivers. It may read anything relevant (sou
 - never builds, runs tests, or applies a quick fix it notices; it records a defect or concern as a finding or a proposed PS instead;
 - never resets, stashes, overwrites, or cleans your working-tree changes;
 - never runs `/devspark-specify` or any delivery command;
+- never writes or changes the Vision without your explicit confirmation, and never changes it just because the path got harder;
 - never decides priorities, direction, sizing, or status without your approval in the conversation.
 
 ## Troubleshooting
