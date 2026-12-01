@@ -1708,6 +1708,11 @@ OBLIGATION_ENTRY = "Privacy review of the export — Authority: Privacy Office"
         (["- [x] " + OBLIGATION_ENTRY + " — pinned in commit 0113f2c"], []),
         (["- [x] " + OBLIGATION_ENTRY + " — [approval](https://example.invalid/reviews/42)"], []),
         (["- [x] " + OBLIGATION_ENTRY, "  - Evidence: docs/privacy/export-review.md"], []),
+        (["- [x] " + OBLIGATION_ENTRY + " — Evidence:", "  docs/privacy/export-review.md"], []),
+        (
+            ["- [x] Keep scripts/export.sh and", "  scripts/export.ps1 equivalent — Authority: Constitution VI"],
+            ["an evidence reference"],
+        ),
         (["- [x] Review per SEC-POL-7 — Authority: SEC-POL-7"], ["an evidence reference"]),
         (["- [x] Privacy review of the export — Evidence: PRIV-0000"], ["its authority"]),
         (
@@ -1733,6 +1738,8 @@ OBLIGATION_ENTRY = "Privacy review of the export — Authority: Privacy Office"
         "commit-reference",
         "linked-record",
         "reference-on-a-continuation-line",
+        "reference-wrapped-onto-the-next-line",
+        "wrapped-obligation-text-is-not-evidence",
         "authority-identifier-is-not-evidence",
         "checked-without-authority",
         "mixed-completion",
@@ -1775,6 +1782,29 @@ def test_a_long_obligation_is_reported_whole_so_the_refusal_is_actionable(repo):
         {"obligation": obligation, "authority": "Security Office", "missing": "satisfying evidence"}
     ]
     assert f"{obligation} (authority: Security Office)" in payload["failures"][0]["message"]
+
+
+def test_a_wrapped_obligation_is_reported_with_its_whole_text_and_authority(repo):
+    work = repo / ".devspark.work" / "specs" / "141-work-partner-export"
+    work.mkdir(parents=True)
+    (work / "work.md").write_text(
+        "# Work\n\n**Status**: Complete\n\n## Required Obligations\n"
+        "- [ ] Security approval of the partner export feed\n"
+        "  before exposure — Authority:\n"
+        "  Security Office Policy 7\n",
+        encoding="utf-8",
+    )
+
+    code, payload = run_cli("lifecycle", "--feature-dir", str(work))
+
+    assert code == 1
+    assert payload["failures"][0]["obligations"] == [
+        {
+            "obligation": "Security approval of the partner export feed before exposure",
+            "authority": "Security Office Policy 7",
+            "missing": "satisfying evidence",
+        }
+    ]
 
 
 def test_work_notes_without_obligations_and_spec_bundles_are_unaffected(feature, repo):
