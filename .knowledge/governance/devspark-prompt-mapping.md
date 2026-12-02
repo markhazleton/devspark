@@ -5,6 +5,14 @@ appliesTo:
 - templates/commands/explain.md
 - templates/commands/merge-from-main.md
 - templates/commands/pr-review.md
+- templates/commands/site-audit.md
+- scripts/dependency-health.py
+- scripts/bash/dependency-health.sh
+- scripts/powershell/dependency-health.ps1
+- scripts/bash/site-audit.sh
+- scripts/powershell/site-audit.ps1
+- tests/test_dependency_health_contract.py
+- tests/test_site_audit_scope_contract.py
 - scripts/bash/merge-from-main.sh
 - scripts/powershell/merge-from-main.ps1
 - scripts/bash/get-pr-context.sh
@@ -26,6 +34,14 @@ appliesTo:
 source_of_truth:
 - templates/commands/pr-review.md
 - templates/commands/address-pr-review.md
+- templates/commands/site-audit.md
+- scripts/dependency-health.py
+- scripts/bash/dependency-health.sh
+- scripts/powershell/dependency-health.ps1
+- scripts/bash/site-audit.sh
+- scripts/powershell/site-audit.ps1
+- tests/test_dependency_health_contract.py
+- tests/test_site_audit_scope_contract.py
 - templates/pr-review-state-contract.md
 - scripts/pr-review-state.py
 - scripts/pr-review-validate.py
@@ -266,7 +282,7 @@ Ownership split: the spec owns defining and preparing acceptance; QA operations 
 | **create-pr / update-pr** | Both surface evidence and linkage status directly in the PR description/delta: whether each touched `.knowledge/` node cites a test-verified (`verified_by: execution`) or code-only claim, and flag a code-only entry with no `fallback_reason` as a reviewer note (non-blocking) — the same signal `pr-review` §6c checks mechanically, visible here without digging. |
 | **verify** | The evidence mechanism's engine, installed as a skill. Runs in two phases in one invocation. **Evidence phase**: runs the declared proof mode(s) from `spec.md`'s `required_gates`, writes `gates/verify.md`, and records a `test_ref` pointer for any mode that passed via a named, committed test — the citable evidence `implement` needs to record `verified_by: execution` on a knowledge object or decision. Observations surfaced during the run that are not proof results go to a `discovered:` list and never change a mode's status. **Closeout phase**: classifies every open finding against `templates/closeout-contract.md`, evaluates each acceptance criterion by its declared kind, and writes the completion decision to `gates/closeout.md` with `produced_by: verify`. It never tells the developer to go run a closeout command — the decision was just made. A route with no declared proof mode skips the evidence phase and still converges. |
 | **closeout** | **Optional / advanced — not on the normal path.** Re-runs verify's closeout phase alone, against the identical contract, producing the identical artifact with `produced_by: closeout`. Exists for reassessment: work continued after verify ran, a limitation was accepted later, a human wants to re-decide completion without paying for re-verification, or an experimental result needs a fresh decision. Explicitly accounts for the evidence it did **not** refresh — stale evidence is reported as stale and routes back to `/devspark-verify` rather than producing a `complete` decision about a previous version of the work. No command recommends it as a routine next step. |
-| **site-audit** | The one repo-wide, non-diff-scoped audit command — there is no separate `audit` command. Resolves `execution`-type evidence entries by re-running their cited tests (a separate accuracy pass from the existence-only coverage matrix), and runs the same graph-adjacent contradiction scan as `pr-review` §6c (same entity, same `constrains` decision, same `source_of_truth`) repo-wide instead of diff-scoped. Contradiction findings are always non-blocking warnings for human review. |
+| **site-audit** | The one repo-wide, non-diff-scoped audit command — there is no separate `audit` command. Resolves `execution`-type evidence entries by re-running their cited tests (a separate accuracy pass from the existence-only coverage matrix), and runs the same graph-adjacent contradiction scan as `pr-review` §6c (same entity, same `constrains` decision, same `source_of_truth`) repo-wide instead of diff-scoped. Contradiction findings are always non-blocking warnings for human review. Full and packages scopes use the dependency-health engine for mixed-project inventory and normalized checks: an offline plan lists each external operation, destination and shared data; one explicit approval covers all operations, and a declined check remains incomplete. The bounded rendered section is preserved verbatim in the report, while its findings share the report's five-item cap. |
 | **explain** | Topic-scoped, read-only by default: grounds its answer and DELTA/KNOW findings in current code and tests. Discovery does not create work. Only a developer-requested Knowledge correction or draft may be written, after its own explicit approval, followed by a Knowledge build check and focused re-verification. Saving a trace requires a separate approval; neither action is bundled with the other. Confirmed code defects route to Quickfix, genuinely missing behavior to Specify. Explain never implements code or creates a planning record. |
 | **release** | Is the **sole** command that ever moves anything from `.devspark.work/` into `.archive/{YYYY-MM-DD}/` (or the same dated folder under `archive.root` when a team keeps its archive outside the repository; those files are copied and hash-checked before the original is removed, a bundle with uncommitted changes is deferred for a decision, and the roadmap stays in place): it sweeps `.devspark.work/specs/` and `.devspark.work/quickfixes/` for bundles that are `Complete` and archives them, unconditionally moves every other categorized `.devspark.work/` artifact (`pr-review/`, `audit/`, `metrics/`, `telemetry/`) into the same release archive folder — no age, count, or eligibility check for these, unlike specs/quickfixes — flags (but never auto-archives) orphaned in-flight state whose branch is stale/merged/deleted but never reached `Complete`, runs a lighter non-blocking backstop check of `.knowledge/` for obsolete/duplicate/historical content and decision docs whose `constrains`/`constrained_by` pointers have drifted, and is a second, window-wide checkpoint for the same guarantee `pr-review` checks per-diff (the Knowledge builds, a current `site-audit` knowledge-scope result with no open `KNOW1`–`KNOW6` findings for the window). |
 | **taskstoissues** | Already fully aligned without any change needed — its entire purpose is explaining why ephemeral tasks don't get exported as durable records, which is rule 1 stated as a user-facing explanation rather than an enforcement mechanism. |

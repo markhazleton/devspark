@@ -40,7 +40,7 @@ NAMED_DELTAS: dict[str, str] = {
     "address-pr-review": "bounded finding closeout and severity/blocking separation: closure follows the recorded review state, and blocking is an explicit field rather than inferred from severity",
     "quickfix": "Code First entry: reconcile an existing diff into the same quickfix record, route to implementation finalization, and keep advisory route guidance from waiving mandatory requirements",
     "explain": "Knowledge is judged by content against code; no derived-index freshness gate and no date-only finding",
-    "site-audit": "Knowledge completeness checks that the Knowledge builds and reads coverage; a date alone is never a finding",
+    "site-audit": "Knowledge completeness checks that the Knowledge builds and reads coverage; dependency checks use an offline plan, explicit one-time approval, normalized results and the shared finding cap",
     "constitution": "one flow: the handoff starts new work rather than a feature specification",
     "roadmap": "optional roadmap planning command added; absent from the baseline and inert without a roadmap",
 }

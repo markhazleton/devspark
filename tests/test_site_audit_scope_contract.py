@@ -53,6 +53,20 @@ def test_documented_scopes_are_discovered() -> None:
     assert {"full", "comments", "evidence", "knowledge"}.issubset(set(DOCUMENTED_SCOPES))
 
 
+def test_dependency_workflow_requires_approval_and_preserves_bounded_output() -> None:
+    prompt = COMMAND_DOC.read_text(encoding="utf-8")
+    dependency_section = prompt.split("### 7. Package/Dependency Health", 1)[1].split(
+        "### 8. Code Quality Metrics", 1
+    )[0]
+
+    assert "run --approve-plan <plan-id>" in dependency_section
+    assert "run --decline" in dependency_section
+    assert "ask once whether to approve all of them" in dependency_section
+    assert re.search(r"do not run `pip-audit`, `npm\s+audit`, `dotnet list package`", dependency_section)
+    assert "<!-- end of dependency report section -->" in dependency_section
+    assert "five-finding cap" in dependency_section
+
+
 @pytest.mark.parametrize("scope", DOCUMENTED_SCOPES)
 def test_powershell_accepts_every_documented_scope(scope: str, sample_repo: Path) -> None:
     if not shutil.which("pwsh"):
