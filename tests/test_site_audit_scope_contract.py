@@ -9,6 +9,7 @@ repository so scope acceptance is verified without walking the whole workspace.
 from __future__ import annotations
 
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -110,3 +111,71 @@ def test_both_twins_report_the_same_knowledge_fields(sample_repo: Path) -> None:
     ps_knowledge = json.loads(ps_result.stdout)["knowledge"]
     bash_knowledge = json.loads(bash_result.stdout)["knowledge"]
     assert set(ps_knowledge) == set(bash_knowledge)
+
+
+@pytest.fixture(scope="module")
+def dependency_repo(tmp_path_factory: pytest.TempPathFactory) -> Path:
+    repo = tmp_path_factory.mktemp("site-audit-deps")
+    (repo / "pyproject.toml").write_text(
+        '[project]\nname = "sample"\nversion = "0.1.0"\ndependencies = ["requests==2.31.0"]\n',
+        encoding="utf-8",
+    )
+    web = repo / "web"
+    web.mkdir()
+    (web / "package.json").write_text(
+        json.dumps({"name": "web", "version": "1.0.0", "dependencies": {"left-pad": "^1.3.0"}}),
+        encoding="utf-8",
+    )
+    (web / "package-lock.json").write_text(
+        json.dumps({
+            "name": "web",
+            "lockfileVersion": 3,
+            "packages": {
+                "": {"name": "web", "version": "1.0.0", "dependencies": {"left-pad": "^1.3.0"}},
+                "node_modules/left-pad": {"version": "1.3.0"},
+            },
+        }),
+        encoding="utf-8",
+    )
+    subprocess.run(["git", "init"], cwd=repo, capture_output=True, text=True, timeout=60, check=True)
+    return repo
+
+
+def test_both_twins_report_the_same_dependency_plan(dependency_repo: Path) -> None:
+    if not (shutil.which("pwsh") and BASH_EXE):
+        pytest.skip("both pwsh and bash are required")
+    ps_result = _run(
+        ["pwsh", "-NoProfile", "-File", str(POWERSHELL), "-Scope", "packages"], dependency_repo
+    )
+    bash_result = _run([BASH_EXE, _wsl_path(BASH), "--scope=packages"], dependency_repo)
+    assert ps_result.returncode == 0, ps_result.stderr
+    assert bash_result.returncode == 0, bash_result.stderr
+    ps_health = json.loads(ps_result.stdout)["dependency_health"]
+    bash_health = json.loads(bash_result.stdout)["dependency_health"]
+    assert ps_health["available"] is True, ps_health["reason"]
+    assert bash_health["available"] is True, bash_health["reason"]
+    assert ps_health["plan"] == bash_health["plan"]
+    plan = ps_health["plan"]
+    assert plan["mode"] == "plan"
+    assert {p["ecosystem"] for p in plan["projects"]} == {"npm", "python"}
+    assert plan["operations"], "external checks must be listed for approval, not run"
+
+
+def test_powershell_pre_scan_runs_no_unapproved_audit_tool(dependency_repo: Path, tmp_path: Path) -> None:
+    if not shutil.which("pwsh"):
+        pytest.skip("pwsh is not available")
+    shims = tmp_path / "shims"
+    shims.mkdir()
+    marker = tmp_path / "pip-audit-ran"
+    (shims / "pip-audit.cmd").write_text(f'@echo off\r\necho ran> "{marker}"\r\n', encoding="utf-8")
+    posix_shim = shims / "pip-audit"
+    posix_shim.write_text(f'#!/bin/sh\necho ran > "{marker}"\n', encoding="utf-8")
+    posix_shim.chmod(0o755)
+    env = {**os.environ, "PATH": f"{shims}{os.pathsep}{os.environ.get('PATH', '')}"}
+    result = subprocess.run(
+        ["pwsh", "-NoProfile", "-File", str(POWERSHELL), "-Scope", "packages"],
+        cwd=dependency_repo, capture_output=True, text=True, timeout=180, env=env,
+    )
+    assert result.returncode == 0, result.stderr
+    assert not marker.exists(), "the pre-scan must not run pip-audit before approval"
+    assert json.loads(result.stdout)["packages"]["analysis"]["vulnerable"] == []

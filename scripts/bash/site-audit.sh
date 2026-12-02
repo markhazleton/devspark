@@ -125,6 +125,43 @@ elif [[ -f "$REPO_ROOT/Cargo.toml" ]]; then
     PACKAGE_LOCKFILE="Cargo.lock"
 fi
 
+# Dependency health plan (offline): inventory, coverage and the external checks awaiting approval
+DEPENDENCY_HEALTH_JSON="null"
+DEPENDENCY_HEALTH_SUMMARY=""
+if [[ "$SCOPE" == "full" || "$SCOPE" == "packages" ]]; then
+    DH_ENGINE="$SCRIPT_DIR/../dependency-health.py"
+    DH_PYTHON=$(command -v python3 || command -v python || true)
+    DH_REASON=""
+    if [[ ! -f "$DH_ENGINE" ]]; then
+        DH_REASON="dependency-health engine not found"
+    elif [[ -z "$DH_PYTHON" ]]; then
+        DH_REASON="Python 3.11+ unavailable"
+    else
+        DH_ARGS=(plan --json --no-detail --repo-root "$REPO_ROOT")
+        if [[ "${DEVSPARK_SCOPE:-}" == "single-app" && -n "${DEVSPARK_DOC_ROOT:-}" ]]; then
+            DH_APP_ROOT="${DEVSPARK_DOC_ROOT%/.devspark.work}"
+            DH_APP_ROOT="${DH_APP_ROOT#"$REPO_ROOT"/}"
+            if [[ -n "$DH_APP_ROOT" && "$DH_APP_ROOT" != "$REPO_ROOT" ]]; then
+                DH_ARGS+=(--app-root "$DH_APP_ROOT")
+            fi
+        fi
+        DH_STATUS=0
+        DH_PLAN=$("$DH_PYTHON" "$DH_ENGINE" "${DH_ARGS[@]}" 2>/dev/null) || DH_STATUS=$?
+        if [[ "$DH_STATUS" -eq 0 && -n "$DH_PLAN" ]]; then
+            DEPENDENCY_HEALTH_JSON="{ \"available\": true, \"reason\": null, \"plan\": $DH_PLAN }"
+            DEPENDENCY_HEALTH_SUMMARY=$(printf '%s' "$DH_PLAN" | "$DH_PYTHON" -c 'import json,sys; d=json.load(sys.stdin); print("%s, %d projects, %d checks awaiting approval (plan %s)" % (d["inventory_status"], d["totals"]["projects"], len(d["operations"]), d["plan_id"]))' 2>/dev/null || true)
+        elif [[ "$DH_STATUS" -eq 3 ]]; then
+            DH_REASON="Python 3.11+ unavailable"
+        else
+            DH_REASON="dependency-health exited $DH_STATUS"
+        fi
+    fi
+    if [[ -n "$DH_REASON" ]]; then
+        DEPENDENCY_HEALTH_JSON="{ \"available\": false, \"reason\": \"$DH_REASON\", \"plan\": null }"
+        DEPENDENCY_HEALTH_SUMMARY="unavailable ($DH_REASON)"
+    fi
+fi
+
 # Calculate total lines of code (limit to first 100 files for performance)
 TOTAL_LINES=0
 if [[ "$SCOPE" == "full" || "$SCOPE" == "quality" ]]; then
@@ -217,6 +254,7 @@ if [[ "$OUTPUT_FORMAT" == "json" ]]; then
     "manifest": $(if [[ "$PACKAGE_MANIFEST" != "null" ]]; then echo "\"$PACKAGE_MANIFEST\""; else echo "null"; fi),
     "lockfile": $(if [[ "$PACKAGE_LOCKFILE" != "null" ]]; then echo "\"$PACKAGE_LOCKFILE\""; else echo "null"; fi)
   },
+  "dependency_health": $DEPENDENCY_HEALTH_JSON,
   "metrics": {
     "total_lines": $TOTAL_LINES,
     "total_files": $SOURCE_COUNT
@@ -248,6 +286,9 @@ else
     echo "  Build files: $BUILD_COUNT"
     echo ""
     echo "Package Manager: $PACKAGE_MANAGER"
+    if [[ -n "$DEPENDENCY_HEALTH_SUMMARY" ]]; then
+        echo "Dependency health: $DEPENDENCY_HEALTH_SUMMARY"
+    fi
     echo ""
     if [[ "$SCOPE" == "full" || "$SCOPE" == "quality" ]]; then
         echo "Code Metrics:"
