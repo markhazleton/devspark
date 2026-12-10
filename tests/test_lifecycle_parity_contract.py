@@ -129,7 +129,7 @@ def _validate_universal_work_route() -> None:
     specify = _read("templates/commands/specify.md")
     implement = _read("templates/commands/implement.md")
 
-    assert 'fix|work) ;;' in bash_branch and "@('fix', 'work')" in ps_branch
+    assert 'fix|work|hotfix|release) ;;' in bash_branch and "@('fix', 'work', 'hotfix', 'release')" in ps_branch
     assert 'if [[ "$TYPE" == "fix" ]]; then' in bash_branch
     assert "if ($Type -eq 'fix')" in ps_branch
     assert "^\\d{3}-work-" in ps_common and "^[0-9]{3}-work-" in bash_common

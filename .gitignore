@@ -47,6 +47,7 @@ env/
 .genreleases/
 cli-dist/
 _publish/
+_install/
 *.zip
 sdd-*/
 .tmp-*

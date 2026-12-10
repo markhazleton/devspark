@@ -15,6 +15,18 @@ Use the agent-specific [quickstart](quickstart.md) as the canonical manifest-dri
 
 The manifest is the complete list of framework files. After an Update or Repair, `.devspark/defaults/`, `.devspark/templates/` and `.devspark/scripts/` hold exactly the files the manifest lists, so an upgraded install matches a fresh one. Files that a release dropped or renamed are removed. Customizations are never affected, because they live in `.devspark.work/`.
 
+## Upgrading to 9.8.0
+
+Run your agent's [quickstart](quickstart.md) in Update Mode. No migration, schema or dependency is
+required. Two commands are added, `/devspark-release-hotfix` and `/devspark-cherry-pick`.
+
+- **Release and hotfix branches.** `/devspark-quickfix` and `/devspark-merge-from-main` now stop on
+  `release/*` and `NNN-hotfix-*` branches; use the hotfix command for a deployed fix. See
+  [Releases and production hotfixes](../guides/release-management.md).
+- **macOS.** The Bash helper scripts run on the system `/bin/bash`, so Homebrew `bash` on `PATH`
+  is no longer needed.
+- **Spec closeout.** Repositories that never name a Prospective Spec see no change.
+
 ## Upgrading to 9.7.0
 
 Run your agent's [quickstart](quickstart.md) in Update Mode. No migration, new command, schema or

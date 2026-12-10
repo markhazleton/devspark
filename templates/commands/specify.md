@@ -128,7 +128,10 @@ workflow below. When `REQUESTED_SUPPORTING` is nonempty, also read that supporti
   original work as a new delivery; let the developer choose any distinct follow-on.
 - When the outcome looks larger than one independently shippable increment, say so and suggest
   `/devspark-roadmap` to right-size it. Do not split it here.
-- Do not edit the roadmap or the PS. Recording delivery progress is `/devspark-roadmap`'s job.
+- Do not edit the roadmap or the PS. Recording delivery progress and closing the PS is
+  `/devspark-roadmap`'s job, but this branch owns saying whether it finishes the PS: record the
+  **Spec disposition** (see Continuity) in `work.md` and state at the outset which part of the PS this
+  branch delivers and whether it is the final one.
 - The PS id is planning traceability. It may appear in the branch description, `work.md`, a commit
   message, or the pull request description, but never in shipped code, tests, or `.knowledge/`. Pass
   the PS id and title (for example `ps-004 storage format v2`), not its path or `--root`, as the
@@ -199,6 +202,25 @@ lost between sessions, create or update only
 - Required obligations, only for an applicable mandatory control, each naming its authority
   (assurance-contract.md §13); an unchecked one, or one checked without an evidence reference, blocks
   delivery
+- A `## Spec disposition` section, required whenever a Prospective Spec was named (otherwise omit it):
+
+  ```markdown
+  ## Spec disposition
+
+  ps: ps-NNN
+  closes_ps: yes | no
+
+  | Leftover | Disposition |
+  |---|---|
+  | <scope in the PS this branch does not finish> | done / moved to ps-NNN / dropped: <reason> |
+  ```
+
+  `closes_ps: yes` means this branch's merged PR plus any `stage: post-deploy` evidence completes the
+  PS; `no` means it delivers one slice and every leftover is owned elsewhere. List every piece of the
+  PS this branch leaves unfinished as a leftover row, or write `none`. Each is `done`, `moved to`
+  an existing PS id (create the new PS with `/devspark-roadmap` first), or `dropped:` with a reason.
+  A leftover is never left open inside the PS. Do not set `Status: Complete` while any leftover row
+  is blank or open, or while `closes_ps` is unset.
 
 Use `**Status**: In Progress` while work remains. Do not repeat facts recoverable from Git or point
 code, tests, or `.knowledge/` back to this temporary record. Mark it `Complete` when the work is

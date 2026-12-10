@@ -678,9 +678,9 @@ function Get-AzdoRepoContext {
         try {
             $u = git remote get-url origin 2>$null
             if ($u -match 'dev\.azure\.com/([^/]+)/([^/]+)/_git/([^/\s]+?)(\.git)?$') {
-                if (-not $org) { $org = $matches[1] }
-                if (-not $project) { $project = $matches[2] }
-                if (-not $repo) { $repo = $matches[3] }
+                if (-not $org) { $org = [Uri]::UnescapeDataString($matches[1]) }
+                if (-not $project) { $project = [Uri]::UnescapeDataString($matches[2]) }
+                if (-not $repo) { $repo = [Uri]::UnescapeDataString($matches[3]) }
             }
         } catch { }
     }
@@ -731,9 +731,9 @@ function Get-WorkTrackingContext {
         try {
             $u = git remote get-url origin 2>$null
             if ($u -match 'dev\.azure\.com/([^/]+)/([^/]+)/_git/([^/\s]+?)(\.git)?$') {
-                if (-not $org) { $org = $matches[1]; $sources['organization'] = 'origin_remote' }
-                if (-not $proj) { $proj = $matches[2]; $sources['project'] = 'origin_remote' }
-                if (-not $repo) { $repo = $matches[3]; $sources['repository'] = 'origin_remote' }
+                if (-not $org) { $org = [Uri]::UnescapeDataString($matches[1]); $sources['organization'] = 'origin_remote' }
+                if (-not $proj) { $proj = [Uri]::UnescapeDataString($matches[2]); $sources['project'] = 'origin_remote' }
+                if (-not $repo) { $repo = [Uri]::UnescapeDataString($matches[3]); $sources['repository'] = 'origin_remote' }
             }
         } catch { }
     }

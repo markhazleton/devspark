@@ -1,6 +1,6 @@
 ---
 source: "DevSpark - (c) 2026 Make Bold Solutions. Source: https://dev.makeboldspark.com"
-description: Seal a release from the verified repository delta, sweep .devspark.work retention and archive-eligible work, and keep current knowledge accurate.
+description: Standard release from main with full cleanup and archival, then optionally cut its retained release branch.
 handoffs:
   - label: Run Final Audit
     agent: devspark-site-audit
@@ -20,6 +20,11 @@ You MUST consider non-empty user input. Load and obey the shared command preambl
 step 1.
 
 ## Purpose
+
+This is the **standard release from `main`**, not a production hotfix. Refuse full release
+execution on any other branch, especially `release/*` and `NNN-hotfix-*`, and route deployed
+fixes to `/devspark-release-hotfix`. Read-only scan scopes do not seal a release.
+Never merge a release branch back to `main`; use `/devspark-cherry-pick` for individual fixes.
 
 Release seals the verified delta between the previous release and HEAD, and is the **sole** command
 that ever moves anything from `.devspark.work/` into `.archive/{YYYY-MM-DD}/` (or the same dated
@@ -48,9 +53,19 @@ scans all run here.
 | `--scope=knowledge` | Evaluate current-knowledge currentness and code/knowledge consistency only                   |
 | `--scope=scan`      | Report candidates only; make no changes                                                      |
 | `--dry-run`         | Print the complete plan without writing files                                                |
+| `--cut <tag>`       | Cut `release/<tag>` later from an existing standard-release tag on `main`; no archive or new version |
 
 ## Workflow
 
+0. For `--cut <tag>`, fetch the authorized remote's tags and branches read-only, then use
+   `release-branch.sh cut --tag <tag> --dry-run` (PowerShell: `release-branch.ps1 cut
+   --tag <tag> -DryRun`). Show its exact source SHA and branch; rerun with `--yes` / `-Yes`
+   only after confirmation, then stop. The helper refuses tags absent from `main` and existing
+   release branches. Push only when separately authorized. Do not run the full workflow for a cut.
+   Otherwise require `main` for a full release. Read `.devspark.work/hotfixes/*.json` on current
+   branches and the canonical release history for outstanding ports to `main`; for each open port
+   require a decision to port now, defer with a tracked owner, or mark not needed with a reason.
+   Do not assume an absent local record proves there are no outstanding ports.
 1. Resolve repository or app scope and run the release-context script. Its JSON output is
    diagnostic input for this run only — never commit it to Git under any name (e.g.
    `release-context-*.json`). Check the script's `STRAY_RELEASE_ARTIFACTS` field: any match is a
@@ -192,6 +207,13 @@ scans all run here.
     checks) against the post-archive workspace. Create the release commit — archive moves, release
     note, version metadata — only after success, create the tag only when authorized, and report
     publication status from the host.
+13. Offer to cut `release/<tag>` from the exact standard-release tag using step 0's helper, not a
+    later `main` tip. Declining leaves the standard release complete; `--cut <tag>` can run later.
+    Record it as a candidate, not deployed. Keep a release branch open while any production target
+    runs that line; after every target supersedes it, lock and retain it, never delete or archive
+    it. A rollback makes the restored line live again. Update the canonical per-repository release
+    history with the tag, branch and verified commit; deployment status comes only from successful
+    deployment records and their pinned artifacts, never a tag or successful build.
 
 Git is the sole history for `.knowledge/`: release never archives it, only corrects it in place or
 deletes it. `.devspark.work/` retained work products and archive-eligible specs/quickfixes are the

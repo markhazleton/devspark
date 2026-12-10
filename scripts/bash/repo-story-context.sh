@@ -98,7 +98,7 @@ cleanup() {
 }
 trap cleanup EXIT
 
-git shortlog -sn --all | sed -E 's/^\s*([0-9]+)\s+(.+)$/\1\t\2/' > "$tmp_dir/contributors.tsv"
+git shortlog -sn --all | sed -E $'s/^[[:space:]]*([0-9]+)[[:space:]]+(.+)$/\\1\t\\2/' > "$tmp_dir/contributors.tsv"
 git log --all --date=format:'%Y' --format='%ad' | sort | uniq -c > "$tmp_dir/years.txt"
 git log --all --date=format:'%Y-%m' --format='%ad' | sort | uniq -c > "$tmp_dir/months.txt"
 

@@ -126,7 +126,7 @@ generate_canonical_commands() {
     [[ -n $agent_script_command ]] && sed_args+=(-e "s|{AGENT_SCRIPT}|${agent_script_command}|g")
     sed_args+=(-e 's/{ARGS}/$ARGUMENTS/g')
     body=$(
-      tr -d '\r' < "$template" | sed "${sed_args[@]}" |
+      tr -d '\r' < "$template" | sed ${sed_args[@]+"${sed_args[@]}"} |
         awk '
           /^---$/ { print; if (++dash_count == 1) in_frontmatter=1; else in_frontmatter=0; next }
           in_frontmatter && /^scripts:$/ { skip_scripts=1; next }
@@ -348,7 +348,7 @@ validate_subset() {
   # bash 3.2 compatible (macOS system bash lacks namerefs): pass allowed values as one space-separated string
   local type=$1; shift; local allowed_list=$1; shift; local items=("$@")
   local invalid=0
-  for it in "${items[@]}"; do
+  for it in ${items[@]+"${items[@]}"}; do
     local found=0
     for a in $allowed_list; do [[ $it == "$a" ]] && { found=1; break; }; done
     if [[ $found -eq 0 ]]; then
@@ -364,9 +364,9 @@ if [[ -n ${AGENTS:-} ]]; then
   while IFS= read -r line; do
     [[ -n $line ]] && AGENT_LIST+=("$line")
   done < <(printf '%s' "$AGENTS" | norm_list)
-  validate_subset agent "${ALL_AGENTS[*]}" "${AGENT_LIST[@]}" || exit 1
+  validate_subset agent "${ALL_AGENTS[*]-}" ${AGENT_LIST[@]+"${AGENT_LIST[@]}"} || exit 1
 else
-  AGENT_LIST=("${ALL_AGENTS[@]}")
+  AGENT_LIST=(${ALL_AGENTS[@]+"${ALL_AGENTS[@]}"})
 fi
 
 if [[ -n ${SCRIPTS:-} ]]; then
@@ -374,16 +374,16 @@ if [[ -n ${SCRIPTS:-} ]]; then
   while IFS= read -r line; do
     [[ -n $line ]] && SCRIPT_LIST+=("$line")
   done < <(printf '%s' "$SCRIPTS" | norm_list)
-  validate_subset script "${ALL_SCRIPTS[*]}" "${SCRIPT_LIST[@]}" || exit 1
+  validate_subset script "${ALL_SCRIPTS[*]-}" ${SCRIPT_LIST[@]+"${SCRIPT_LIST[@]}"} || exit 1
 else
-  SCRIPT_LIST=("${ALL_SCRIPTS[@]}")
+  SCRIPT_LIST=(${ALL_SCRIPTS[@]+"${ALL_SCRIPTS[@]}"})
 fi
 
 echo "Agents: ${AGENT_LIST[*]}"
 echo "Scripts: ${SCRIPT_LIST[*]}"
 
-for agent in "${AGENT_LIST[@]}"; do
-  for script in "${SCRIPT_LIST[@]}"; do
+for agent in ${AGENT_LIST[@]+"${AGENT_LIST[@]}"}; do
+  for script in ${SCRIPT_LIST[@]+"${SCRIPT_LIST[@]}"}; do
     build_variant "$agent" "$script"
   done
 done

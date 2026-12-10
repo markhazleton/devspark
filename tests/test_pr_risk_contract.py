@@ -5,9 +5,14 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import shutil
 import subprocess
 import sys
 from pathlib import Path
+
+import pytest
+
+from tests.bash_twin import BASH_EXE
 
 ROOT = Path(__file__).resolve().parent.parent
 ENGINE = ROOT / "scripts" / "pr-risk.py"
@@ -112,6 +117,26 @@ def test_both_context_twins_emit_risk_from_shared_helper():
     assert '"risk": $risk_json' in sh
 
 
+def test_bash_context_pr_body_is_one_json_string_for_multiline_body():
+    if BASH_EXE is None or shutil.which("jq") is None:
+        pytest.skip("bash and jq are required")
+    sh = (ROOT / "scripts/bash/get-pr-context.sh").read_text(encoding="utf-8")
+    expression = next(
+        line.strip().removeprefix('"pr_body": ').rstrip(",")
+        for line in sh.splitlines()
+        if line.strip().startswith('"pr_body":')
+    )
+    body = "## Summary\n\nFirst line.\n\n- bullet \"quoted\"\n"
+    result = subprocess.run(
+        [BASH_EXE, "-c", f'pr_body="$1"; printf "%s" "{expression}"', "_", body],
+        capture_output=True,
+        text=True,
+        timeout=30,
+        check=True,
+    )
+    assert json.loads(result.stdout) == body
+
+
 def test_review_template_declares_machine_readable_frontmatter():
     text = (ROOT / "templates/commands/pr-review.md").read_text(encoding="utf-8")
     block = text.split("#### Report Structure", 1)[1].split("# Pull Request Review:", 1)[0]
@@ -169,3 +194,31 @@ def test_both_context_twins_pass_the_git_range_and_full_file_list():
     assert "--range" in sh and "all_files_json" in sh
 
 
+
+
+def test_bash_context_avoids_bash4_constructs():
+    """get-pr-context.sh must run on macOS /bin/bash 3.2 (scripts/README.md, Bash version constraint)."""
+    sh = (ROOT / "scripts/bash/get-pr-context.sh").read_text(encoding="utf-8")
+    code = [line for line in sh.splitlines() if not line.lstrip().startswith("#")]
+    for construct in ("mapfile", "readarray", "declare -A", "local -n "):
+        assert not any(construct in line for line in code), construct
+
+
+def test_both_context_twins_count_commits_and_lines_from_git_for_non_github_hosts():
+    ps = (ROOT / "scripts/powershell/get-pr-context.ps1").read_text(encoding="utf-8")
+    sh = (ROOT / "scripts/bash/get-pr-context.sh").read_text(encoding="utf-8")
+    for text in (ps, sh):
+        assert "git rev-list --count" in text
+        assert "git diff --numstat" in text
+
+
+def test_bash_context_line_totals_sum_numstat_and_skip_binary_files():
+    if BASH_EXE is None or subprocess.run([BASH_EXE, "-c", "command -v awk"], capture_output=True).returncode != 0:
+        pytest.skip("bash and awk are required")
+    sh = (ROOT / "scripts/bash/get-pr-context.sh").read_text(encoding="utf-8")
+    program = next(line.split("awk '", 1)[1].rsplit("'", 1)[0] for line in sh.splitlines() if "awk '$1 != \"-\"" in line)
+    numstat = "3\t1\tsrc/a.py\n-\t-\timage.png\n10\t0\tdocs/b.md\n"
+    result = subprocess.run([BASH_EXE, "-c", 'awk "$1"', "_", program], input=numstat, capture_output=True, text=True, timeout=30, check=True)
+    assert result.stdout.split() == ["13", "1"]
+    empty = subprocess.run([BASH_EXE, "-c", 'awk "$1"', "_", program], input="", capture_output=True, text=True, timeout=30, check=True)
+    assert empty.stdout.split() == ["0", "0"]

@@ -158,6 +158,7 @@ One request can combine several of these.
 | Review progress and drift | `review progress against what we delivered` | Compares items with delivery evidence and proposes corrections |
 | Record a decision | `record that we will support CSV before PDF` | Adds an approved decision, with its basis, to Decisions or to the PS it shapes |
 | Resolve an item | `mark ps-002 complete` or `drop ps-003` | Sets the status after you confirm, then stages the file under `specs/complete/` |
+| Close from delivery | `which specs should be closed?` | Runs `roadmap-check audit` over your work records and reports specs whose final work merged but whose status is still open |
 | Check structure | `check` | Runs the structural check and reports findings |
 
 ## Writing a Prospective Spec
@@ -177,6 +178,7 @@ order: 10               # optional; lower comes first
 depends_on: []          # ids of delivered prerequisites, e.g. [ps-001]
 blockers: []            # optional non-PS prerequisites or decisions, in plain language
 delivery: []            # branch, commit, or pull request references once delivery starts
+slices: []              # optional; an umbrella lists the ids of the slice PSs that deliver it
 ---
 
 # ps-001: Export tasks as CSV
@@ -262,6 +264,8 @@ You can also name the PS file, and add the same `--root` you used for the roadma
 
 Specify never edits the roadmap. Recording progress is the roadmap's job: a later progress review can add the branch or pull request to `delivery` and set `status: active` once you confirm.
 
+**The branch says whether it finishes the PS.** When you name a PS, `work.md` carries a `## Spec disposition` section: the PS id, `closes_ps: yes | no`, and a table of leftovers (scope in the PS this branch does not finish). Each leftover is `done`, `moved to ps-NNN` (an existing PS), or `dropped: <reason>`. The record cannot be marked `Complete` while one is blank or open. `/devspark-pr-review` blocks a PR whose disposition is missing or incomplete, or that finishes the PS without naming the spec closeout (finding `PRD7`).
+
 Specify only reads a roadmap when you name a PS. Otherwise it never looks for one and never mentions roadmaps.
 
 **Where the PS id may appear.** The id is a planning reference. It can appear in a commit message, a pull request description, the branch description, or `work.md`, but never in shipped code, tests, or `.knowledge/`.
@@ -274,6 +278,20 @@ A progress review compares each affected PS with delivery evidence: branches, co
 - **Product drift.** What was delivered, or what is being prioritized, has moved away from the intended outcomes and direction.
 
 For each, the agent shows the evidence and recommends a correction. It records only what the evidence shows, never inventing deployment or activation. It updates only the affected items, replacing their current assessment rather than appending a review log, and never rewrites direction, decisions, or priorities on its own.
+
+## A final merged PR closes the spec
+
+A PS is one shippable outcome, so the PR that finishes it closes it. `complete` is set once the work records that deliver it are merged and every `stage: post-deploy` item has recorded evidence. There is no partial status: scope a work record does not finish becomes a new PS, or is dropped with a reason, before that record closes.
+
+A PS that bundles several shippable outcomes becomes an **umbrella**. It lists its slice PS ids in `slices`, keeps no remaining-work list of its own, and closes when every slice is `complete` or `dropped`.
+
+`roadmap-check audit` reports what should already be closed. Point it at the repositories whose work records deliver the roadmap:
+
+```text
+roadmap-check.sh audit --work-root '../*/.devspark.work/specs'
+```
+
+It reports a closing work record whose PS is still open (`ps-closable`), a `Complete` record with an unhomed leftover (`disposition-incomplete`, `leftover-target-missing`), an umbrella whose slices are all resolved (`ps-open-after-slices`), and an active PS no work record names (`ps-active-without-work`, a warning). It reads only and never changes a status; closing a PS is still the confirmed `mark ps-NNN complete`.
 
 ## Resolving and archiving
 

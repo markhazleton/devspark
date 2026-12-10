@@ -2,6 +2,16 @@
 
 Full per-version detail is in the [CHANGELOG](https://github.com/MarkHazleton/DevSpark/blob/main/CHANGELOG.md). This page summarizes the current line. To adopt a release, run your agent's [quickstart](get-started/quickstart.md) in Update Mode; see [Upgrade](get-started/upgrade.md).
 
+## 9.8.0: 2026-12-10
+
+**Production hotfixes isolated from `main`; specs that close with their final PR; dependency health in the site audit.** No migration is needed.
+
+- **Hotfixes from the deployed commit.** `/devspark-release-hotfix` starts at the verified deployed commit, keeps the change inside an agreed scope, and refuses newer `main` work. `/devspark-cherry-pick` then ports one commit with `-x`, a duplicate check and no automatic conflict resolution. Quickfix and merge-from-main stop on release and hotfix branches. See [Releases and production hotfixes](guides/release-management.md).
+- **A final merged PR closes its spec.** A work record that names a Prospective Spec carries a spec disposition; PR review blocks a missing one, and `roadmap-check audit` reports specs left open.
+- **Dependency health.** `/devspark-site-audit` plans dependency checks offline, asks once before any external check, and never edits manifests or lockfiles.
+- **Stock Mac.** Every Bash helper script runs on `/bin/bash` 3.2; PR context reports real commit and line counts on Azure DevOps and GitLab; `create-pr` works for Azure DevOps projects whose name has a space.
+- **Upgrade.** Run the quickstart in Update Mode. See [Upgrading to 9.8.0](get-started/upgrade.md#upgrading-to-980).
+
 ## 9.7.0: 2026-11-29
 
 **A product Vision for the roadmap; reviews that do not wait on CI.** No migration is needed.

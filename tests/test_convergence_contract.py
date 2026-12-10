@@ -172,6 +172,16 @@ def test_pr_review_respects_classified_non_blocking_findings() -> None:
     )
 
 
+def test_pr_review_blocks_a_pr_that_leaves_its_spec_open() -> None:
+    pr_review = _read(PR_REVIEW)
+
+    assert "### 6e. Spec Disposition" in pr_review
+    assert "PRD7" in pr_review, "an unhomed leftover or unnamed spec closeout needs a stable finding code"
+    assert "skip it silently and never search for a roadmap" in " ".join(pr_review.split()), (
+        "a repository without a named Prospective Spec must see no change"
+    )
+
+
 def test_pr_review_closeout_does_not_add_a_reconciliation_command() -> None:
     pr_review = _read(PR_REVIEW)
     address = _read("templates/commands/address-pr-review.md")

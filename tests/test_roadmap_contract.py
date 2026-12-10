@@ -649,6 +649,81 @@ def test_locate_reports_the_item_and_its_dependency_status(repo: Path) -> None:
     assert code == 1 and missing["OK"] is False and missing["ITEM"] is None and "not found" in missing["ERROR"]
 
 
+# Audit: a final merged PR closes its spec -----------------------------------------------------------
+
+
+def work_record(repo: Path, branch: str, status: str, ps: str, closes: str, leftovers: list[tuple[str, str]]) -> None:
+    rows = "".join(f"| {leftover} | {disposition} |\n" for leftover, disposition in leftovers)
+    write(
+        repo / WORK / "specs" / branch / "work.md",
+        f"# Work\n\n**Status**: {status}\n**Source**: {ps} planning traceability only\n\n"
+        f"## Spec disposition\n\nps: {ps}\ncloses_ps: {closes}\n\n| Leftover | Disposition |\n|---|---|\n{rows}",
+    )
+
+
+def audit_codes(repo: Path) -> dict[str, set[str]]:
+    code, payload = check(repo, "audit")
+    found: dict[str, set[str]] = {"error": set(), "warning": set()}
+    for finding in payload["AUDIT"]:
+        found[finding["severity"]].add(finding["code"])
+    assert code == (1 if found["error"] else 0) and payload["OK"] is (not found["error"])
+    return found
+
+
+def test_audit_reports_a_spec_left_open_by_its_final_work_record(repo: Path) -> None:
+    root = repo / ROADMAP
+    prospective(root, "ps-001", "outcome", "active")
+    work_record(repo, "001-work-final", "Complete", "ps-001", "yes", [("none", "-")])
+
+    assert audit_codes(repo)["error"] == {"ps-closable"}
+
+    prospective(root, "ps-001", "outcome", "complete", folder="specs/complete", delivery=["main"])
+    (root / "specs" / "ps-001-outcome.md").unlink()
+    assert audit_codes(repo) == {"error": set(), "warning": set()}
+
+
+def test_audit_requires_every_leftover_to_be_homed_before_a_record_completes(repo: Path) -> None:
+    root = repo / ROADMAP
+    prospective(root, "ps-001", "outcome", "active")
+    prospective(root, "ps-002", "follow-on", "proposed")
+    work_record(
+        repo,
+        "001-work-slice",
+        "Complete",
+        "ps-001",
+        "no",
+        [("bulk export", "moved to ps-002"), ("retry tuning", "dropped: no longer needed"), ("docs", "done"), ("alerting", "later")],
+    )
+    assert audit_codes(repo)["error"] == {"disposition-incomplete"}
+
+    work_record(repo, "001-work-slice", "Complete", "ps-001", "no", [("bulk export", "moved to ps-099")])
+    assert audit_codes(repo)["error"] == {"leftover-target-missing"}
+
+    work_record(repo, "001-work-slice", "In Progress", "ps-001", "no", [("alerting", "")])
+    assert audit_codes(repo)["error"] == set()
+
+
+def test_audit_reports_an_umbrella_whose_slices_are_all_resolved(repo: Path) -> None:
+    root = repo / ROADMAP
+    prospective(root, "ps-001", "slice-a", "complete", folder="specs/complete", delivery=["main"])
+    prospective(root, "ps-002", "slice-b", "dropped", folder="specs/complete")
+    prospective(root, "ps-003", "umbrella", "active", slices=["ps-001", "ps-002"])
+
+    assert audit_codes(repo)["error"] == {"ps-open-after-slices"}
+
+    prospective(root, "ps-003", "umbrella", "active", slices=["ps-001", "ps-004"])
+    code, payload = check(repo, "check")
+    assert code == 1 and "missing-slice" in codes(payload, "error")
+
+
+def test_audit_is_read_only_and_inert_without_work_records(repo: Path) -> None:
+    prospective(repo / ROADMAP, "ps-001", "outcome", "active")
+    before = tree(repo)
+
+    assert audit_codes(repo) == {"error": set(), "warning": set()}
+    assert tree(repo) == before
+
+
 # Wrappers --------------------------------------------------------------------------------------------
 
 

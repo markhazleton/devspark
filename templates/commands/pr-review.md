@@ -552,6 +552,29 @@ Bounds in the other direction: **An improvement you noticed is not a reason to r
 
 **No closeout artifact** is a non-blocking note, not a finding — many routes legitimately produce none. Judge the durable delta as §6 requires and never require the author to run a command to satisfy this section.
 
+### 6e. Spec Disposition (a final PR closes its spec)
+
+Apply this only when the PR's own `.devspark.work/specs/<branch>/work.md` names a Prospective Spec (its
+`Source` line or a `## Spec disposition` section). Otherwise skip it silently and never search for a
+roadmap. The disposition is defined in `/devspark-specify` (Continuity). Read it as recorded evidence;
+do not rediscover leftovers.
+
+| Work record state | Response |
+|---|---|
+| Names a PS but has no `## Spec disposition` section | **`PRD7` (BLOCKING)** — the PR cannot say whether it finishes the spec |
+| `closes_ps` is missing or is not `yes` or `no` | **`PRD7` (BLOCKING)** |
+| A leftover is not `done`, `moved to ps-NN` (an id that exists in the roadmap) or `dropped: <reason>` | **`PRD7` (BLOCKING)** — leftover scope has no owner |
+| `closes_ps: yes` and the PR description or Handoff Notes do not name the spec closeout (the PS to close, and any `stage: post-deploy` evidence still owed) | **`PRD7` (BLOCKING)** — the spec would stay open after merge |
+| `closes_ps: no` with every leftover homed | OK — a slice PR; the leftovers are owned elsewhere |
+| `closes_ps: yes` and the closeout is named | OK — record `Spec closeout: <ps>; awaiting <evidence or none>` under Handoff Notes |
+
+When a roadmap is configured, run the same `roadmap-check audit` used for `/devspark-roadmap` (add
+`--work-root` for the repositories involved) and cite its `disposition-*`, `leftover-target-missing` and
+`ps-closable` findings instead of re-deriving them. The audit is evidence, not a gate; a PR is never
+blocked because another repository is unavailable.
+
+`PRD7 — Spec left open or leftover unhomed (BLOCKING)` joins the `PRD{N}` family: stable `PRD7-{seq}` id, Findings Detail row, Immediate Actions entry.
+
 ### 7. Generate Review Report
 
 Create comprehensive report at `/.devspark.work/pr-review/pr-{PR_NUMBER}.md`:

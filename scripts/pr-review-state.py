@@ -732,7 +732,8 @@ def _verify_git_context(event: dict[str, Any], repo_root: Path, review_path: Pat
         if result.returncode:
             raise StateError("wrong-correction-context", "Git could not validate the evaluated correction context.",
                              "event", "Re-run the focused evaluation against a valid committed context.")
-        return result.stdout.strip()
+        # rstrip only: strip() would eat the leading space of " M path" and corrupt the first status line.
+        return result.stdout.rstrip()
     try:
         git("cat-file", "-e", f"{correction}^{{commit}}")
         git("cat-file", "-e", f"{evaluated}^{{commit}}")

@@ -547,7 +547,7 @@ Append to `.gitignore` if not already present:
 
 ```text
 # DevSpark — personal overrides (never commit)
-.documentation/*/commands/
+.devspark.work/*/commands/
 ```
 
 ---

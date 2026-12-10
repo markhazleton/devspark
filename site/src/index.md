@@ -18,9 +18,9 @@ AI agent follows its prompt instructions. See the [terminology](guides/prompt-li
 
 ## One Flow
 
-Version 9.7.0 adds a product Vision to `/devspark-roadmap`, and PR review no longer blocks on CI or
-other gates it cannot complete. Read the [release notes](releases.md#970-2026-11-29) and
-[upgrade guidance](get-started/upgrade.md#upgrading-to-970).
+Version 9.8.0 isolates production hotfixes from `main`, closes a Prospective Spec with its final PR,
+and adds dependency health to the site audit. Read the [release notes](releases.md#980-2026-12-10) and
+[upgrade guidance](get-started/upgrade.md#upgrading-to-980).
 
 **One Flow. Assurance as Needed. Deliver Software.** DevSpark helps you understand the problem,
 implement the software, verify the outcome, and deliver a reliable change.

@@ -1,6 +1,6 @@
 ---
 name: devspark-release
-description: "Seal a release from the verified repository delta, sweep .devspark.work retention and archive-eligible work, and keep current knowledge accurate."
+description: "Standard release from main with full cleanup and archival, then optionally cut its retained release branch."
 user-invocable: true
 disable-model-invocation: true
 ---

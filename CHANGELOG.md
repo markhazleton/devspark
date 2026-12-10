@@ -9,6 +9,38 @@ All notable changes to DevSpark are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [9.8.0] - 2026-12-10
+
+**Production hotfixes that stay isolated from `main`, specs that close with their final PR, dependency health in the site audit, and Bash helper scripts that run on a stock Mac.** `/devspark-release-hotfix` and `/devspark-cherry-pick` ship a deployed-base hotfix and port it back without taking newer `main` work along, a final merged PR closes the Prospective Spec it names, and `/devspark-site-audit` checks dependencies through an offline plan and one approval.
+
+### Added
+
+- **Production hotfix isolation.** `/devspark-release-hotfix` starts a hotfix at the verified deployed commit, never implicitly at `main` or an undeployed release-branch tip. Its `start`, `pr` and `finish` steps run through the shared `release-branch` helper (`release-branch.sh`, `release-branch.ps1`, both over `release-branch.py`): evidence-based legacy bootstrap that creates the tag and `release/<version>` branch without a source commit or archival, `hotfix-start` with explicit file and directory scope and a `.devspark.work/hotfixes/` record, `hotfix-check` (rejects a changed deployed base, scope leaks and undeployed commits from `main`, comparing both local and fetched `main`) and `hotfix-finish` (verifies the merged patch before tagging). Deployment evidence is supplied by the agent after a read-only check of the configured service; the helper validates consistency, not authenticity or freshness. The helpers never deploy, push, open PRs or run project tests.
+- **`/devspark-cherry-pick`.** Ports one non-merge commit onto a fresh target-based work branch with `cherry-pick -x`. It checks ancestry and stable patch identity for duplicate application, aborts on a conflict without resolving it, and sends a mismatched patch to human review. A port stays open until merged or marked not needed with a reason.
+- **Release branches from the standard release.** `/devspark-release` stays on `main`, owns the full cleanup and archive workflow, and offers a branch cut from its immutable tag. `new-branch` accepts `--type hotfix|release` and an explicit `--base`, which require a clean worktree and never default to `main`.
+- **A final merged PR closes its spec.** A work record that names a Prospective Spec carries a `## Spec disposition` section (`ps`, `closes_ps: yes|no`, and a leftover table where each row is `done`, `moved to ps-NNN`, or `dropped: <reason>`); `/devspark-specify` writes it, `/devspark-closeout` carries it into the decision, and `/devspark-pr-review` blocks a missing or incomplete disposition, or a final PR that names no spec closeout, as `PRD7`. A PS may list `slices` and close when every slice is resolved. `roadmap-check audit` (`--work-root`, repeatable, globs allowed) reports a spec left open by its final work record, an unhomed leftover, a missing leftover target, an umbrella whose slices are resolved, and an active PS no work record names. Repositories that never name a PS see no change.
+- **Dependency health in `/devspark-site-audit`.** The `dependency-health` engine (`plan`, then `run --approve-plan` or `--decline`) discovers NuGet, npm and Python projects offline, lists each external outdated or vulnerability check with its destination and shared data, and runs only the plan the developer approves once. It never edits manifests or lockfiles, and dependency findings share the audit's five-finding cap.
+
+### Changed
+
+- **Quickfix and merge-from-main refuse release and hotfix lines.** A quickfix is for a future standard release and a whole release branch is never merged back to `main`; deployed fixes go through `/devspark-release-hotfix` and single changes through `/devspark-cherry-pick`.
+- **Quickstarts ignore personal overrides at the current path.** Step 11 appends `.devspark.work/*/commands/` instead of the legacy `.documentation/*/commands/`.
+
+### Fixed
+
+- **Every shipped Bash script runs on a stock Mac (`/bin/bash` 3.2, BSD `sed`/`grep`).** `address-pr-review.sh` and `workitem.sh` no longer use `mapfile` or `${var^}`, `generate-atomic-shims.sh` no longer uses an associative array, empty arrays no longer abort scripts under `set -u` (including `eng/release/`), and GNU-only `grep -P` and regex escapes are replaced with POSIX forms, so spec status, branch-slug hyphen collapsing, the plan's spec hash and feature title, the contributor table and constitution principle names are read correctly. `workitem.sh` also redacts 40+ character tokens from Azure CLI error text on macOS, where its `\b` pattern never matched. New `tests/test_bash_portability_contract.py` rejects bash 4 builtins, unguarded array expansions, `grep -P` and GNU regex escapes, and parses every script with `/bin/bash -n`.
+- **`get-pr-context` reports real commit and line counts on Azure DevOps and GitLab**, whose PR views carry none, by counting with `git rev-list --count` and `git diff --numstat` over the PR range. The Bash twin runs on bash 3.2 and keeps a multi-line PR description as one JSON string.
+- **`create-pr` works for Azure DevOps projects whose name contains a space.** Organization, project and repository values parsed from the origin remote are percent-decoded in both twins.
+- **`/devspark-pr-review` verify no longer rejects the review file as an unrelated change** when it is the only modified file.
+- **`judge.py` no longer splits a wrapped Required Obligations entry**, so a wrapped obligation keeps its name and authority and wrapped path text no longer counts as evidence for a checked entry.
+
+### Upgrade Notes
+
+- Run your agent's quickstart in Update Mode. No migration, schema or dependency is required; two commands (`/devspark-release-hotfix`, `/devspark-cherry-pick`) are added, for 41 in total.
+- On macOS the Bash helper scripts now run on the system `/bin/bash`; Homebrew `bash` on `PATH` is no longer needed.
+- Repositories that never name a Prospective Spec see no change from spec closeout. Hotfix isolation applies only when you run the new commands, and it is the reason quickfix and merge-from-main now stop on `release/*` and `NNN-hotfix-*` branches.
+- Dependency checks need Python 3.11+; without it the audit reports them incomplete and continues.
+
 ## [9.7.0] - 2026-11-29
 
 **A product Vision for the roadmap, PR reviews that no longer block on external gates, and test evidence that survives documentation-only changes.** `/devspark-roadmap` discovers and confirms a product Vision before it plans the path to it, `/devspark-pr-review` shows pending CI and other external gates without forcing REQUEST CHANGES, and a re-review after a documentation-only change refreshes the report without rerunning tests.

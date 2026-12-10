@@ -262,7 +262,7 @@ get_next_unified_index() {
 # hyphens, collapse repeats, trim leading/trailing hyphens.
 clean_branch_name() {
     local name="$1"
-    echo "$name" | tr '[:upper:]' '[:lower:]' | sed 's/[^a-z0-9]/-/g' | sed 's/-\+/-/g' | sed 's/^-//' | sed 's/-$//'
+    echo "$name" | tr '[:upper:]' '[:lower:]' | sed 's/[^a-z0-9]/-/g' | sed -E 's/-+/-/g' | sed 's/^-//' | sed 's/-$//'
 }
 
 # Collision guard: prints "true" if this 3-digit index is already owned
@@ -324,7 +324,7 @@ resolve_template_path() {
     )
 
     local candidate
-    for candidate in "${candidates[@]}"; do
+    for candidate in ${candidates[@]+"${candidates[@]}"}; do
         if [[ -f "$candidate" ]]; then
             echo "$candidate"
             return 0
@@ -624,6 +624,12 @@ get_git_user() {
 }
 
 # Emit "org\tproject\trepo" from devspark.json, falling back to the origin remote URL.
+# Percent-decode a URL path segment (Azure DevOps remotes encode spaces as %20).
+url_decode() {
+    local value="${1//+/ }"
+    printf '%b' "${value//%/\\x}"
+}
+
 get_azdo_repo_context() {
     local org project repo url
     org=$(get_devspark_config_value '.organization')
@@ -632,9 +638,9 @@ get_azdo_repo_context() {
     if [[ -z "$org" || -z "$project" || -z "$repo" ]]; then
         url=$(git remote get-url origin 2>/dev/null || echo "")
         if [[ "$url" =~ dev\.azure\.com/([^/]+)/([^/]+)/_git/([^/[:space:]]+) ]]; then
-            [[ -z "$org" ]] && org="${BASH_REMATCH[1]}"
-            [[ -z "$project" ]] && project="${BASH_REMATCH[2]}"
-            [[ -z "$repo" ]] && repo="${BASH_REMATCH[3]%.git}"
+            [[ -z "$org" ]] && org="$(url_decode "${BASH_REMATCH[1]}")"
+            [[ -z "$project" ]] && project="$(url_decode "${BASH_REMATCH[2]}")"
+            [[ -z "$repo" ]] && repo="$(url_decode "${BASH_REMATCH[3]%.git}")"
         fi
     fi
     printf '%s\t%s\t%s\n' "$org" "$project" "$repo"
@@ -705,9 +711,9 @@ get_work_tracking_context() {
     if [[ -z "$org" || -z "$project" || -z "$repo" ]]; then
         url=$(git remote get-url origin 2>/dev/null || echo "")
         if [[ "$url" =~ dev\.azure\.com/([^/]+)/([^/]+)/_git/([^/[:space:]]+) ]]; then
-            [[ -z "$org" ]] && { org="${BASH_REMATCH[1]}"; org_src="origin_remote"; }
-            [[ -z "$project" ]] && { project="${BASH_REMATCH[2]}"; project_src="origin_remote"; }
-            [[ -z "$repo" ]] && { repo="${BASH_REMATCH[3]%.git}"; repo_src="origin_remote"; }
+            [[ -z "$org" ]] && { org="$(url_decode "${BASH_REMATCH[1]}")"; org_src="origin_remote"; }
+            [[ -z "$project" ]] && { project="$(url_decode "${BASH_REMATCH[2]}")"; project_src="origin_remote"; }
+            [[ -z "$repo" ]] && { repo="$(url_decode "${BASH_REMATCH[3]%.git}")"; repo_src="origin_remote"; }
         fi
     fi
 
@@ -848,7 +854,7 @@ parse_app_context() {
     export DEVSPARK_APP_ID DEVSPARK_REPO_SCOPE
     # Set remaining args back (used by callers after sourcing)
     export DEVSPARK_REMAINING_ARGS
-    DEVSPARK_REMAINING_ARGS=("${remaining_args[@]}")
+    DEVSPARK_REMAINING_ARGS=(${remaining_args[@]+"${remaining_args[@]}"})
 }
 
 # Resolve scope and validate
@@ -989,7 +995,7 @@ generate_scope_report() {
             echo ""
             echo "### Declared downstream dependencies"
             IFS=',' read -r -a deps <<< "$downstream"
-            for dep in "${deps[@]}"; do
+            for dep in ${deps[@]+"${deps[@]}"}; do
                 echo "- $dep"
             done
         fi

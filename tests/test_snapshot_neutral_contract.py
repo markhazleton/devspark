@@ -43,6 +43,8 @@ NAMED_DELTAS: dict[str, str] = {
     "site-audit": "Knowledge completeness checks that the Knowledge builds and reads coverage; dependency checks use an offline plan, explicit one-time approval, normalized results and the shared finding cap",
     "constitution": "one flow: the handoff starts new work rather than a feature specification",
     "roadmap": "optional roadmap planning command added; absent from the baseline and inert without a roadmap",
+    "release-hotfix": "deployed-base production fixes use a separate release-first workflow without standard-release archival",
+    "cherry-pick": "single-change ports use a fresh target-based branch, patch identity checks and explicit conflict abort",
 }
 
 BASELINE_BODIES = json.loads((snap.BASELINE / "command-bodies.json").read_text(encoding="utf-8"))

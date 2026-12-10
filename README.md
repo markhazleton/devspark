@@ -116,7 +116,7 @@ Recommended review loop: `specify → implement → pr-review → address-pr-rev
 
 ### What's new in 9.0
 
-- **One command convention: `/devspark-<command>`.** All 39 commands install as native GitHub Copilot Agent Skills (`.github/skills/devspark-<command>/SKILL.md`). The dotted `/devspark.<command>` form from 8.x is retired with no aliases, fallback, or compatibility mode.
+- **One command convention: `/devspark-<command>`.** All 41 commands install as native GitHub Copilot Agent Skills (`.github/skills/devspark-<command>/SKILL.md`). The dotted `/devspark.<command>` form from 8.x is retired with no aliases, fallback, or compatibility mode.
 - **Safe upgrade from 8.x.** The upgrade shows the 8.x entry points it will retire and asks once. Unmodified managed files are deleted, edited ones are preserved byte-for-byte in `.devspark.work/migration/8.x-entry-points/`, and your team and personal customizations in `.devspark.work/` are never touched. Re-running the upgrade changes nothing.
 - **Same customization precedence.** Developer, then team, then distributed default, resolved by the same rule as before.
 - **Tested with.** VS Code Insiders 1.142.0 and its built-in Copilot Chat, local Windows. Typed text after `/devspark-<command>` is passed to the skill as the command's input. Older builds were not tested.
@@ -313,7 +313,7 @@ Install each agent from your organization-approved software channel; DevSpark in
 ## Prerequisites
 
 - **Any OS** (Linux / macOS / Windows)
-- On Windows, PowerShell 7+ (`pwsh`, for example `winget install Microsoft.PowerShell`) to run the helper scripts. Windows PowerShell 5.1 is not supported; macOS and Linux run the Bash scripts.
+- On Windows, PowerShell 7+ (`pwsh`, for example `winget install Microsoft.PowerShell`) to run the helper scripts. Windows PowerShell 5.1 is not supported; macOS and Linux run the Bash scripts (on macOS the system `/bin/bash` 3.2 is enough).
 - A [supported AI coding agent](#supported-ai-agents)
 - Git (recommended)
 

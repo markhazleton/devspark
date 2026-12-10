@@ -556,6 +556,44 @@ def test_apply_remediate_and_independently_verify_is_idempotent(tmp_path: Path):
     assert json.loads(repeated.stdout)["changed"] is False
 
 
+def test_verify_accepts_an_uncommitted_review_file_as_the_only_working_change(tmp_path: Path):
+    repo, review = _state_repo(tmp_path)
+    correction, evaluated = _pending_review(repo, review, tmp_path)
+    review.write_text(review.read_text(encoding="utf-8") + "\n", encoding="utf-8")
+
+    result = _apply_event(repo, review, tmp_path, {
+        "operation": "verify", "finding_id": "H-01",
+        "verification": {
+            "reviewer_context": "synthetic-reviewer", "reviewer_role": "reviewer",
+            "conclusion": "confirmed", "proof": "Focused proof passed.",
+            "rationale": "The original expectation is satisfied.",
+            "correction_commit": correction, "evaluated_commit": evaluated,
+        },
+    })
+
+    assert result.returncode == 0, result.stdout
+    assert json.loads(result.stdout)["findings"][0]["status"] == "resolved"
+
+
+def test_verify_rejects_other_uncommitted_changes(tmp_path: Path):
+    repo, review = _state_repo(tmp_path)
+    correction, evaluated = _pending_review(repo, review, tmp_path)
+    (repo / "src" / "change.py").write_text("changed = True\n", encoding="utf-8")
+
+    result = _apply_event(repo, review, tmp_path, {
+        "operation": "verify", "finding_id": "H-01",
+        "verification": {
+            "reviewer_context": "synthetic-reviewer", "reviewer_role": "reviewer",
+            "conclusion": "confirmed", "proof": "Focused proof passed.",
+            "rationale": "The original expectation is satisfied.",
+            "correction_commit": correction, "evaluated_commit": evaluated,
+        },
+    })
+
+    assert result.returncode != 0
+    assert "non-review working changes" in result.stdout
+
+
 def test_legacy_alias_replay_closes_without_reconciliation_or_host_writes(tmp_path: Path):
     baseline = (FIXTURES / "baseline-observations.json").read_bytes()
     repo, review = _state_repo(tmp_path, FIXTURES / "legacy-aliased.md")
