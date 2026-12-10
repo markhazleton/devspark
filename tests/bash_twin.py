@@ -11,7 +11,22 @@ import os
 import shutil
 from pathlib import Path
 
-GIT_BASH = Path(r"C:\Program Files\Git\bin\bash.exe")
+
+def _find_git_bash() -> Path:
+    git = shutil.which("git")
+    if git:
+        git_dir = Path(git).resolve().parent
+        for candidate in (
+            git_dir.parent / "bin" / "bash.exe",
+            git_dir / "bash.exe",
+            git_dir.parent.parent / "bin" / "bash.exe",
+        ):
+            if candidate.exists():
+                return candidate
+    return Path(os.environ.get("ProgramFiles", r"C:\Program Files")) / "Git" / "bin" / "bash.exe"
+
+
+GIT_BASH = _find_git_bash() if os.name == "nt" else Path("/nonexistent/git-bash")
 
 
 def _resolve() -> str | None:

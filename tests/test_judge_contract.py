@@ -50,7 +50,7 @@ def _git(repo: Path, *args: str) -> None:
     subprocess.run(["git", *args], cwd=repo, check=True, capture_output=True, timeout=60, stdin=subprocess.DEVNULL)
 
 
-SPEC145_REPO = Path(os.environ.get("DEVSPARK_SPEC145_REPO", r"C:\FCNFULL\Triage"))
+SPEC145_REPO = Path(os.environ.get("DEVSPARK_SPEC145_REPO", ROOT.parent / "Triage"))
 SPEC145_FEATURE = ".devspark.work/specs/145-spec-consolidate-scope-clarifiers"
 SPEC145_APPROVED = "f941e34c"
 SPEC145_IMPLEMENTED = "cf8d8407"

@@ -15,6 +15,8 @@ from pathlib import Path
 
 import pytest
 
+from tests import bash_twin
+
 ROOT = Path(__file__).resolve().parent.parent
 SCRIPTS = sorted((ROOT / "scripts" / "bash").glob("*.sh")) + sorted(
     (ROOT / "eng").rglob("*.sh")
@@ -39,6 +41,23 @@ def _code_lines(path: Path):
 
 def test_scripts_are_discovered():
     assert len(SCRIPTS) > 20
+
+
+def test_git_bash_is_discovered_next_to_git_on_path(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    git_dir = tmp_path / "custom-git" / "cmd"
+    bash = git_dir.parent / "bin" / "bash.exe"
+    bash.parent.mkdir(parents=True)
+    bash.touch()
+    monkeypatch.setattr(bash_twin.shutil, "which", lambda name: str(git_dir / "git.exe"))
+
+    assert bash_twin._find_git_bash() == bash
+
+
+def test_git_bash_falls_back_to_program_files(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    monkeypatch.setattr(bash_twin.shutil, "which", lambda name: None)
+    monkeypatch.setenv("ProgramFiles", str(tmp_path))
+
+    assert bash_twin._find_git_bash() == tmp_path / "Git" / "bin" / "bash.exe"
 
 
 @pytest.mark.parametrize("path", SCRIPTS, ids=lambda p: str(p.relative_to(ROOT)))
