@@ -10,6 +10,7 @@ from __future__ import annotations
 import re
 import shutil
 import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -71,7 +72,7 @@ def test_parses_under_system_bash(path: Path):
     assert result.returncode == 0, result.stderr
 
 
-@pytest.mark.skipif(not shutil.which("sed"), reason="needs sed")
+@pytest.mark.skipif(sys.platform == "win32" or not shutil.which("sed"), reason="needs a POSIX sed (macOS/Linux)")
 @pytest.mark.parametrize(
     ("script", "text", "expected"),
     [
