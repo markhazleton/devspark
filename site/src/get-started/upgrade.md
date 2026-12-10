@@ -15,6 +15,12 @@ Use the agent-specific [quickstart](quickstart.md) as the canonical manifest-dri
 
 The manifest is the complete list of framework files. After an Update or Repair, `.devspark/defaults/`, `.devspark/templates/` and `.devspark/scripts/` hold exactly the files the manifest lists, so an upgraded install matches a fresh one. Files that a release dropped or renamed are removed. Customizations are never affected, because they live in `.devspark.work/`.
 
+## Upgrading to 9.9.0
+
+Run your agent's [quickstart](quickstart.md) in Update Mode. No migration or new dependency is
+required. Existing `ready` roadmap items remain valid in DevSpark; other tools may require changing
+them to `proposed`. The roadmap and test-portability changes were already included in 9.8.0.
+
 ## Upgrading to 9.8.0
 
 Run your agent's [quickstart](quickstart.md) in Update Mode. No migration, schema or dependency is

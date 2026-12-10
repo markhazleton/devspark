@@ -1,0 +1,22 @@
+{
+  "archive_root": ".archive/2026-12-10",
+  "items": [
+    {
+      "archived": ".archive/2026-12-10/specs/001-work-dependency-health-site-audit",
+      "files": [
+        {
+          "path": "work.md",
+          "sha256": "45dfa6523e8af913b6ccb945e5eef193fd095dc2bae00ac3ff4fafc74db699a1"
+        }
+      ],
+      "in_release_window": false,
+      "is_file": false,
+      "kind": "spec",
+      "last_commit": "5c3f6396c6fdbf4d79033bbe2600be3fcc233b5c",
+      "original": ".devspark.work/specs/001-work-dependency-health-site-audit"
+    }
+  ],
+  "release": "9.9.0",
+  "release_from": "v9.8.0",
+  "schema": 1
+}

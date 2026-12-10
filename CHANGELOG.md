@@ -9,6 +9,26 @@ All notable changes to DevSpark are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [9.9.0] - 2026-12-10
+
+**Roadmap status alignment and portable test setup.** The 9.8.0 release already contains these
+changes; this release documents them and aligns the release metadata.
+
+### Changed
+
+- **Roadmap planning.** Right-sized Prospective Specs remain `proposed` until delivery starts.
+  Existing `ready` specs remain valid and are subject to the same dependency and blocker checks.
+  Other tools may require changing `ready` to `proposed`.
+
+### Fixed
+
+- **Test portability.** Tests discover Git Bash alongside Git on `PATH` before trying the standard
+  installation location, and the optional Judge evidence no longer defaults to a machine-specific path.
+
+### Upgrade Notes
+
+- Run your agent's quickstart in Update Mode. No migration or new dependency is required.
+
 ## [9.8.0] - 2026-12-10
 
 **Production hotfixes that stay isolated from `main`, specs that close with their final PR, dependency health in the site audit, and Bash helper scripts that run on a stock Mac.** `/devspark-release-hotfix` and `/devspark-cherry-pick` ship a deployed-base hotfix and port it back without taking newer `main` work along, a final merged PR closes the Prospective Spec it names, and `/devspark-site-audit` checks dependencies through an offline plan and one approval.

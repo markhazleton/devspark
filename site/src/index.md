@@ -18,9 +18,9 @@ AI agent follows its prompt instructions. See the [terminology](guides/prompt-li
 
 ## One Flow
 
-Version 9.8.0 isolates production hotfixes from `main`, closes a Prospective Spec with its final PR,
-and adds dependency health to the site audit. Read the [release notes](releases.md#980-2026-12-10) and
-[upgrade guidance](get-started/upgrade.md#upgrading-to-980).
+Version 9.9.0 documents roadmap status alignment and test-portability improvements already included
+in 9.8.0. Read the [release notes](releases.md#990-2026-12-10) and
+[upgrade guidance](get-started/upgrade.md#upgrading-to-990).
 
 **One Flow. Assurance as Needed. Deliver Software.** DevSpark helps you understand the problem,
 implement the software, verify the outcome, and deliver a reliable change.

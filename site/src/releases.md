@@ -2,6 +2,14 @@
 
 Full per-version detail is in the [CHANGELOG](https://github.com/MarkHazleton/DevSpark/blob/main/CHANGELOG.md). This page summarizes the current line. To adopt a release, run your agent's [quickstart](get-started/quickstart.md) in Update Mode; see [Upgrade](get-started/upgrade.md).
 
+## 9.9.0: 2026-12-10
+
+**Roadmap status alignment and portable test setup.** These changes were already included in 9.8.0; this release documents them.
+
+- **Roadmap status.** Right-sized specs stay `proposed` until delivery starts. Existing `ready` specs remain valid, with the same dependency and blocker checks. See the [roadmap guide](guides/roadmap-guide.md).
+- **Test portability.** Git Bash is discovered alongside Git on `PATH`, and optional Judge evidence no longer defaults to a machine-specific path.
+- **Upgrade.** Run the quickstart in Update Mode. See [Upgrading to 9.9.0](get-started/upgrade.md#upgrading-to-990).
+
 ## 9.8.0: 2026-12-10
 
 **Production hotfixes isolated from `main`; specs that close with their final PR; dependency health in the site audit.** No migration is needed.
