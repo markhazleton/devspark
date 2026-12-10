@@ -137,10 +137,11 @@ def test_default_location_reports_items_unblocked_work_and_next_id(repo: Path) -
     assert payload["NEXT_ID"] == "ps-004"
 
 
-def test_non_spec_blockers_are_visible_and_excluded_from_unblocked(repo: Path) -> None:
+@pytest.mark.parametrize("status", ["proposed", "ready"])
+def test_non_spec_blockers_are_visible_and_excluded_from_unblocked(repo: Path, status: str) -> None:
     root = repo / ROADMAP
-    prospective(root, "ps-001", "held", blockers=["A named consumer must approve the contract"])
-    prospective(root, "ps-002", "open")
+    prospective(root, "ps-001", "held", status, blockers=["A named consumer must approve the contract"])
+    prospective(root, "ps-002", "open", status)
 
     code, payload = check(repo, "check")
     _, located = check(repo, "locate", "ps-001")
@@ -1308,3 +1309,14 @@ def test_vision_support_keeps_existing_roadmaps_and_delivery_working() -> None:
     for heading in ("Vision", "Current Reality", "Vision Delta", "Strategy", "Journey", "Open Decisions", "Decisions", "Delivered"):
         assert f"\n## {heading}\n" in roadmap
     assert "[Vision](vision.md)" in roadmap
+
+
+def test_roadmap_guidance_keeps_right_sized_items_proposed() -> None:
+    prompt = " ".join(command("roadmap").split())
+    template = (ROOT / "templates" / "roadmap-template.md").read_text(encoding="utf-8")
+    guide = (ROOT / "site" / "src" / "guides" / "roadmap-guide.md").read_text(encoding="utf-8")
+
+    assert "Keep a PS `proposed` until it is handed to `/devspark-specify`." in prompt
+    for text in (template, guide):
+        assert "proposed | active | complete | dropped" in text
+        assert "`ready`" in text and "existing" in text.lower()

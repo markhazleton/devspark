@@ -187,7 +187,7 @@ uncertainty, and it ships when that evidence exists and the application is still
 ---
 id: ps-NNN
 title: <outcome in a few words>
-status: proposed        # proposed | ready | active | complete | dropped
+status: proposed        # proposed | active | complete | dropped
 order: 10               # optional; lower comes first
 depends_on: []          # ids of delivered prerequisites, e.g. [ps-001]
 blockers: []            # optional non-PS prerequisites or decisions, described in plain language
@@ -234,11 +234,14 @@ Git keeps its history.
 
 | Status     | Meaning                                                           | Location          |
 | ---------- | ----------------------------------------------------------------- | ----------------- |
-| `proposed` | Captured; not yet right-sized                                     | `specs/`          |
-| `ready`    | Right-sized; dependencies delivered or explicitly accepted        | `specs/`          |
+| `proposed` | Captured (including right-sized) before active delivery           | `specs/`          |
 | `active`   | Explicitly handed to `/devspark-specify`                          | `specs/`          |
 | `complete` | Delivery evidence shows the outcome shipped (merged, at minimum) | `specs/complete/` |
 | `dropped`  | Intentionally not pursued; the reason stays in the PS             | `specs/complete/` |
+
+Existing `ready` items remain valid and follow the same blocker and dependency checks; no migration
+is required by DevSpark. Other tools may require changing them to `proposed`. New items stay
+`proposed` until delivery starts.
 
 A PS is one shippable outcome, so its final merged PR closes it: `complete` is set once the work
 records that deliver it are merged and every `stage: post-deploy` item has recorded evidence. There is no

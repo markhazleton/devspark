@@ -244,15 +244,16 @@ Check that it is:
 An undersized PS usually depends on unfinished work; propose merging it into the outcome it serves. An
 oversized PS combines separately shippable outcomes; propose a decomposition with ids, before
 delivery starts. Do not split to meet a size, duration, or repository-count target, and do not turn a
-PS into a general cleanup initiative unless cleanup is itself the shippable outcome. Mark a PS `ready`
-only when the developer accepts its boundary.
+PS into a general cleanup initiative unless cleanup is itself the shippable outcome. Keep a PS
+`proposed` until it is handed to `/devspark-specify`. Existing `ready` items remain valid; do not
+require migration or mark new items `ready`.
 
 **Evaluate dependencies and future health.** Explain which delivered prerequisites a PS relies on,
 which related technical debt it should leave cleaner, and which credible future options it must not
 close off. Do not create refactoring quotas, speculative abstractions, architecture scores, or debt
 approval gates.
 
-**Recommend what is ready.** `UNBLOCKED` lists `proposed` and `ready` items with no recorded
+**Recommend what is ready.** `UNBLOCKED` lists `proposed` and existing `ready` items with no recorded
 `blockers` whose dependencies are complete, or recorded as complete in the live overview's Delivered
 section (`ARCHIVED` maps historical ids to `complete`, `dropped`, or `unknown`). An archive link alone has unknown status and never
 satisfies a dependency. Confirm unknown status from current code and Git delivery evidence, then

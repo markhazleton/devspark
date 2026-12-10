@@ -27,7 +27,7 @@ flowchart TD
         AP --> A[Add a PS]
         A --> R{Right-sized?}
         R -->|split or merge| A
-        R -->|you accept the boundary| RD[ready]
+        R -->|you accept the boundary| RD[proposed]
     end
     subgraph Delivery["Delivery: the normal path"]
         S["/devspark-specify ps-NNN"] --> D[Implement, verify, PR]
@@ -56,7 +56,7 @@ Ask in plain language. Each step below is one prompt; the agent proposes, and wr
    /devspark-roadmap add a Prospective Spec for exporting tasks as CSV
    ```
 
-3. **Right-size it.** The agent applies the right-sizing test (below) and suggests a merge or split if needed. When you accept the boundary, it is marked `ready`.
+3. **Right-size it.** The agent applies the right-sizing test (below) and suggests a merge or split if needed. Accepted items remain `proposed` until you start delivery.
 
    ```text
    /devspark-roadmap is ps-001 right-sized?
@@ -118,7 +118,7 @@ By default the roadmap lives in your repository, under `.devspark.work/roadmap/`
   vision.md                       product intent: purpose, attributes, capabilities, boundaries, success
   roadmap.md                      vision link, current reality, delta, strategy, journey, decisions, delivered records
   specs/
-    ps-002-share-a-list.md        live items: proposed, ready, active
+    ps-002-share-a-list.md        live items: proposed, active
     ps-003-export-pdf.md
     complete/
       ps-001-export-tasks.md      resolved items (complete or dropped), staged until release
@@ -152,7 +152,7 @@ One request can combine several of these.
 | Define or revise the Vision | `help me define the vision for this product` | Holds the Vision conversation, writes `vision.md` only after you confirm, then proposes any roadmap changes that follow |
 | Rethink the path | `should we evolve or replace the sync engine?` | Compares the realistic options against the Vision, recommends one, suggests an experiment if the answer is uncertain, and records the decision you approve |
 | Add a PS | `add a Prospective Spec for exporting reports` | Creates `specs/<id>-<slug>.md` as `proposed` and links it from its theme |
-| Right-size a PS | `is ps-004 right-sized?` | Applies the right-sizing test; proposes a merge or split; marks `ready` only when you accept |
+| Right-size a PS | `is ps-004 right-sized?` | Applies the right-sizing test; proposes a merge or split; accepted boundaries stay `proposed` until start |
 | Dependencies and future health | `what does ps-004 depend on?` | Explains delivered prerequisites, debt it should leave cleaner, and options it must not close off |
 | What is ready | `what is ready to start?` | Lists unblocked items and recommends one; you choose |
 | Review progress and drift | `review progress against what we delivered` | Compares items with delivery evidence and proposes corrections |
@@ -173,7 +173,7 @@ Each PS is a Markdown file with YAML metadata and six short sections:
 ---
 id: ps-001
 title: Export tasks as CSV
-status: proposed        # proposed | ready | active | complete | dropped
+status: proposed        # proposed | active | complete | dropped
 order: 10               # optional; lower comes first
 depends_on: []          # ids of delivered prerequisites, e.g. [ps-001]
 blockers: []            # optional non-PS prerequisites or decisions, in plain language
@@ -233,17 +233,18 @@ An **undersized** PS usually depends on unfinished work; the agent proposes merg
 
 | Status | Meaning | Location |
 |---|---|---|
-| `proposed` | Captured; not yet right-sized | `specs/` |
-| `ready` | Right-sized; dependencies delivered or explicitly accepted | `specs/` |
+| `proposed` | Captured (including right-sized) before active delivery | `specs/` |
 | `active` | Explicitly handed to `/devspark-specify` | `specs/` |
 | `complete` | Delivery evidence shows the outcome shipped (merged, at minimum) | `specs/complete/` |
 | `dropped` | Intentionally not pursued; the reason stays in the PS | `specs/complete/` |
+
+Existing `ready` items remain valid and follow the same blocker and dependency checks; no migration is required by DevSpark. Other tools may require changing them to `proposed`. New items stay `proposed` until delivery starts.
 
 A roadmap that [preserves published paths](#sharing-one-roadmap-across-repositories) keeps every item where it is, whatever its status.
 
 Planning status is not delivery evidence. Merged is not necessarily deployed, deployed is not necessarily activated, and a complete capability may legitimately ship inactive. When code and Git disagree with the roadmap, code and Git win.
 
-**What counts as ready to start.** The check lists `proposed` and `ready` items with no recorded `blockers` whose dependencies are complete, either live in the roadmap or recorded as complete in its Delivered section. A dropped or unknown dependency does not count.
+**What counts as ready to start.** The check lists `proposed` and existing `ready` items with no recorded `blockers` whose dependencies are complete, either live in the roadmap or recorded as complete in its Delivered section. A dropped or unknown dependency does not count.
 
 ## From roadmap to delivery
 

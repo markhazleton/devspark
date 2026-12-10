@@ -32,7 +32,7 @@ from pathlib import Path
 import yaml
 
 DEFAULT_ROOT = ".devspark.work/roadmap"
-STATUSES = ("proposed", "ready", "active", "complete", "dropped")
+STATUSES = ("proposed", "ready", "active", "complete", "dropped")  # ready remains valid for existing roadmaps
 RESOLVED = {"complete", "dropped"}
 FIELDS = {"id", "title", "status", "order", "depends_on", "blockers", "delivery", "slices"}
 REQUIRED = ("id", "title", "status")
